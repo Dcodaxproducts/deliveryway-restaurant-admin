@@ -16,6 +16,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
+import { DataPagination } from "@/components/ui/data-pagination";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -632,40 +633,6 @@ export function RestaurantWalletPayoutSection({
                       ) : null}
                     </div>
                   ))}
-                  <div className="flex items-center justify-between gap-3 border-t border-[#E8E8E8] px-4 py-3">
-                    <span className="text-xs text-gray">
-                      {t("requests.page", {
-                        page: payoutRequestsQuery.data.meta.page,
-                        total: payoutRequestsQuery.data.meta.totalPages,
-                      })}
-                    </span>
-                    <div className="flex gap-2">
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        disabled={payoutPage <= 1 || payoutRequestsQuery.isFetching}
-                        onClick={() =>
-                          setPayoutPage((page) => Math.max(1, page - 1))
-                        }
-                      >
-                        {t("requests.previous")}
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        disabled={
-                          payoutPage >=
-                            payoutRequestsQuery.data.meta.totalPages ||
-                          payoutRequestsQuery.isFetching
-                        }
-                        onClick={() => setPayoutPage((page) => page + 1)}
-                      >
-                        {t("requests.next")}
-                      </Button>
-                    </div>
-                  </div>
                 </div>
               ) : (
                 <p className="rounded-xl bg-gray-50 px-3 py-3 text-sm text-gray">
@@ -673,6 +640,33 @@ export function RestaurantWalletPayoutSection({
                 </p>
               )
             ) : null}
+            <div className="overflow-hidden rounded-xl border border-[#E8E8E8] bg-white shadow-sm">
+              <DataPagination
+                summary={t("requests.page", {
+                  page: payoutPage,
+                  total: Math.max(
+                    1,
+                    payoutRequestsQuery.data?.meta.totalPages ?? 1,
+                  ),
+                })}
+                previousLabel={t("requests.previous")}
+                nextLabel={t("requests.next")}
+                page={payoutPage}
+                hasNextPage={
+                  payoutPage <
+                  (payoutRequestsQuery.data?.meta.totalPages ?? 1)
+                }
+                isLoading={
+                  payoutRequestsQuery.isLoading ||
+                  payoutRequestsQuery.isFetching
+                }
+                isError={payoutRequestsQuery.isError}
+                onPrevious={() =>
+                  setPayoutPage((page) => Math.max(1, page - 1))
+                }
+                onNext={() => setPayoutPage((page) => page + 1)}
+              />
+            </div>
           </div>
         </div>
       </section>

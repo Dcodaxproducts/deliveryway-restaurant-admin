@@ -11,6 +11,7 @@ import TableSkeleton from "@/components/common/TableSkeleton";
 import { ReportSummaryError } from "@/components/pages/reports/components/report-summary-error";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { DataPagination } from "@/components/ui/data-pagination";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -79,6 +80,13 @@ export function GeneratedInvoiceHistoryTable({
     undefined,
   ]);
   const currentCursor = cursorHistory.at(-1);
+  const resetPagination = () => setCursorHistory([undefined]);
+  const updateFilters = (
+    update: (current: BillingInvoiceFilters) => BillingInvoiceFilters,
+  ) => {
+    resetPagination();
+    setFilters(update);
+  };
   const [downloadingInvoiceId, setDownloadingInvoiceId] = useState<
     string | null
   >(null);
@@ -125,6 +133,17 @@ export function GeneratedInvoiceHistoryTable({
       : loading;
   const hasBillingError =
     mode === "billing" && hasBillingInvoiceQueryError(billingQueries);
+  useEffect(() => {
+    if (
+      mode === "billing" &&
+      page > 1 &&
+      !isLoading &&
+      !hasBillingError &&
+      invoices.length === 0
+    ) {
+      setCursorHistory((history) => history.slice(0, -1));
+    }
+  }, [hasBillingError, invoices.length, isLoading, mode, page]);
   const retryBillingQueries = () => {
     void Promise.all(billingQueries.map((query) => query.refetch()));
   };
@@ -357,7 +376,7 @@ export function GeneratedInvoiceHistoryTable({
               label={t("generatedHistory.kind")}
               value={filters.kind}
               onChange={(value) =>
-                setFilters((current) => ({
+                updateFilters((current) => ({
                   ...current,
                   kind: value as BillingInvoiceFilters["kind"],
                 }))
@@ -372,7 +391,7 @@ export function GeneratedInvoiceHistoryTable({
               label={t("generatedHistory.status")}
               value={filters.status}
               onChange={(value) =>
-                setFilters((current) => ({ ...current, status: value }))
+                updateFilters((current) => ({ ...current, status: value }))
               }
               options={[
                 "ALL",
@@ -397,7 +416,7 @@ export function GeneratedInvoiceHistoryTable({
               value={filters.fromDate}
               max={filters.toDate || undefined}
               onChange={(value) =>
-                setFilters((current) => ({ ...current, fromDate: value }))
+                updateFilters((current) => ({ ...current, fromDate: value }))
               }
             />
             <DateFilter
@@ -406,7 +425,7 @@ export function GeneratedInvoiceHistoryTable({
               value={filters.toDate}
               min={filters.fromDate || undefined}
               onChange={(value) =>
-                setFilters((current) => ({ ...current, toDate: value }))
+                updateFilters((current) => ({ ...current, toDate: value }))
               }
             />
           </div>
@@ -420,7 +439,10 @@ export function GeneratedInvoiceHistoryTable({
               type="button"
               variant="outline"
               className="min-h-11"
-              onClick={() => setFilters(initialFilters)}
+              onClick={() => {
+                resetPagination();
+                setFilters(initialFilters);
+              }}
             >
               {t("generatedHistory.clear")}
             </Button>
@@ -678,41 +700,31 @@ export function GeneratedInvoiceHistoryTable({
               );
             })}
           </div>
-          {mode === "billing" ? (
-            <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#EEF0F4] bg-white px-4 py-3">
-              <span className="text-sm text-gray-500">
-                {t("generatedHistory.pageSummary", {
-                  page,
-                  count: invoices.length,
-                })}
-              </span>
-              <div className="flex gap-2">
-                <Button
-                  type="button"
-                  variant="outline"
-                  disabled={page === 1 || isLoading}
-                  onClick={() =>
-                    setCursorHistory((history) => history.slice(0, -1))
-                  }
-                >
-                  {t("generatedHistory.previous")}
-                </Button>
-                <Button
-                  type="button"
-                  variant="outline"
-                  disabled={!hasMore || !nextCursor || isLoading}
-                  onClick={() =>
-                    nextCursor &&
-                    setCursorHistory((history) => [...history, nextCursor])
-                  }
-                >
-                  {t("generatedHistory.next")}
-                </Button>
-              </div>
-            </div>
-          ) : null}
         </>
       )}
+      {mode === "billing" ? (
+        <div className="overflow-hidden rounded-2xl border border-[#E8E8E8] bg-white shadow-sm">
+          <DataPagination
+            summary={t("generatedHistory.pageSummary", {
+              page,
+              count: invoices.length,
+            })}
+            previousLabel={t("generatedHistory.previous")}
+            nextLabel={t("generatedHistory.next")}
+            page={page}
+            hasNextPage={hasMore && Boolean(nextCursor)}
+            isLoading={isLoading}
+            isError={hasBillingError}
+            onPrevious={() =>
+              setCursorHistory((history) => history.slice(0, -1))
+            }
+            onNext={() =>
+              nextCursor &&
+              setCursorHistory((history) => [...history, nextCursor])
+            }
+          />
+        </div>
+      ) : null}
     </div>
   );
 }
