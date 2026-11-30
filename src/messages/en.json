@@ -792,7 +792,10 @@
       "subscription": "Subscription",
       "lastSentValue": "Last sent: {date} · {email}",
       "toDateHint": "Includes the entire selected calendar day in the restaurant time zone.",
-      "boundedNotice": "Showing at most {limit} subscription invoices and {limit} payout invoices per filter. Narrow the dates to review older history."
+      "boundedNotice": "Showing at most {limit} subscription invoices and {limit} payout invoices per filter. Narrow the dates to review older history.",
+      "pageSummary": "Page {page} · {count} documents",
+      "previous": "Previous",
+      "next": "Next"
     }
   },
   "tableReservations": {
@@ -3049,7 +3052,10 @@
         "loadError": "Unable to load payout requests.",
         "empty": "No payout requests submitted yet.",
         "bankUnavailable": "Bank details unavailable",
-        "reference": "Reference: {reference}"
+        "reference": "Reference: {reference}",
+        "page": "Page {page} of {total}",
+        "previous": "Previous",
+        "next": "Next"
       },
       "providers": {
         "stripe": "Stripe",
@@ -3085,7 +3091,11 @@
         "unavailableTitle": "Payout provider status unavailable",
         "unavailableDescription": "Manual requests cannot be shown safely because provider configuration could not be verified."
       }
-    }
+    },
+    "announcementBar": "Announcement bar",
+    "announcementBarDescription": "Show a short coupon or deal message at the top of the storefront.",
+    "announcementMessageEn": "English message",
+    "announcementMessageDe": "German message"
   },
   "profile": {
     "managementTitle": "Profile Management",

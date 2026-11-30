@@ -1,7 +1,7 @@
 "use client";
 
 import { Download, Eye, Loader2, Mail, Search } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { useQueries, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -75,6 +75,10 @@ export function GeneratedInvoiceHistoryTable({
   const queryClient = useQueryClient();
   const { user, branchId, isBranchAdmin } = useAuth();
   const [filters, setFilters] = useState(initialFilters);
+  const [cursorHistory, setCursorHistory] = useState<Array<string | undefined>>([
+    undefined,
+  ]);
+  const currentCursor = cursorHistory.at(-1);
   const [downloadingInvoiceId, setDownloadingInvoiceId] = useState<
     string | null
   >(null);
@@ -83,7 +87,11 @@ export function GeneratedInvoiceHistoryTable({
     filters,
     restaurantId: restaurantId || user?.restaurantId,
     branchId: scopedBranchId || (isBranchAdmin ? branchId : null),
-  });
+  }).map((params) => ({ ...params, cursor: currentCursor }));
+
+  useEffect(() => {
+    setCursorHistory([undefined]);
+  }, [filters, restaurantId, scopedBranchId, user?.restaurantId, branchId, isBranchAdmin]);
   const billingQueries = useQueries({
     queries: requestParams.map((params) => ({
       queryKey: [
@@ -95,12 +103,18 @@ export function GeneratedInvoiceHistoryTable({
         params.status,
         params.fromDate,
         params.toDate,
+        params.kinds,
+        params.cursor,
         params.limit,
       ],
       queryFn: () => getGeneratedInvoices(params),
       enabled: mode === "billing" && Boolean(params.restaurantId),
     })),
   });
+  const billingMeta = billingQueries[0]?.data?.meta;
+  const nextCursor = billingMeta?.nextCursor ?? undefined;
+  const hasMore = Boolean(billingMeta?.hasMore);
+  const page = cursorHistory.length;
   const invoices =
     mode === "billing"
       ? mergeBillingInvoices(billingQueries.map((query) => query.data?.data))
@@ -664,6 +678,39 @@ export function GeneratedInvoiceHistoryTable({
               );
             })}
           </div>
+          {mode === "billing" ? (
+            <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#EEF0F4] bg-white px-4 py-3">
+              <span className="text-sm text-gray-500">
+                {t("generatedHistory.pageSummary", {
+                  page,
+                  count: invoices.length,
+                })}
+              </span>
+              <div className="flex gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={page === 1 || isLoading}
+                  onClick={() =>
+                    setCursorHistory((history) => history.slice(0, -1))
+                  }
+                >
+                  {t("generatedHistory.previous")}
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={!hasMore || !nextCursor || isLoading}
+                  onClick={() =>
+                    nextCursor &&
+                    setCursorHistory((history) => [...history, nextCursor])
+                  }
+                >
+                  {t("generatedHistory.next")}
+                </Button>
+              </div>
+            </div>
+          ) : null}
         </>
       )}
     </div>

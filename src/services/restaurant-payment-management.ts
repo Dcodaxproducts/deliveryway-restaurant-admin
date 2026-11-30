@@ -346,9 +346,16 @@ const normalizePayoutRequest = (
   };
 };
 
+export type RestaurantPayoutRequestsPage = {
+  data: RestaurantPayoutRequest[];
+  meta: { page: number; limit: number; total: number; totalPages: number };
+};
+
 const normalizePayoutRequests = (
   response: unknown,
-): RestaurantPayoutRequest[] => {
+  page: number,
+  limit: number,
+): RestaurantPayoutRequestsPage => {
   const data = unwrapData(response);
   const record = getRecord(data);
   const rows = firstArray(
@@ -358,10 +365,25 @@ const normalizePayoutRequests = (
     record.payoutRequests,
     record.data,
   );
-
-  return rows
+  const requests = rows
     .map(normalizePayoutRequest)
     .filter((request): request is RestaurantPayoutRequest => Boolean(request));
+  const responseRecord = getRecord(response);
+  const meta = firstRecord(responseRecord.meta, record.meta);
+  const total = getNumber(meta.total) || requests.length;
+  const normalizedLimit = getNumber(meta.limit) || limit;
+
+  return {
+    data: requests,
+    meta: {
+      page: getNumber(meta.page) || page,
+      limit: normalizedLimit,
+      total,
+      totalPages:
+        getNumber(meta.totalPages) ||
+        Math.max(1, Math.ceil(total / normalizedLimit)),
+    },
+  };
 };
 
 export const normalizeRestaurantPaymentManagement = (
@@ -482,12 +504,17 @@ export const getRestaurantWallet = async (restaurantId: string) => {
   return normalizeWallet(response);
 };
 
-export const getRestaurantPayoutRequests = async (restaurantId: string) => {
+export const getRestaurantPayoutRequests = async (
+  restaurantId: string,
+  page = 1,
+  limit = 8,
+) => {
   const response = await httpClient.get<unknown>(
     `/payments/restaurants/${restaurantId}/payout-requests`,
+    { params: { page, limit } },
   );
 
-  return normalizePayoutRequests(response);
+  return normalizePayoutRequests(response, page, limit);
 };
 
 export const createRestaurantPayoutRequest = (

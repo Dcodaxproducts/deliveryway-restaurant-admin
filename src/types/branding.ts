@@ -48,6 +48,9 @@ export type BrandingAppOptions = {
   showTagline: boolean;
   showHeroBanner: boolean;
   showAppPromotion: boolean;
+  announcementEnabled: boolean;
+  announcementMessageEn: string;
+  announcementMessageDe: string;
   splashColor: string;
   statusBarColor: string;
   bottomNavColor: string;

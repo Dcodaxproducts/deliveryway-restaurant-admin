@@ -792,7 +792,10 @@
       "subscription": "Abonnement",
       "lastSentValue": "Zuletzt gesendet: {date} · {email}",
       "toDateHint": "Der gesamte ausgewählte Kalendertag in der Zeitzone des Restaurants ist eingeschlossen.",
-      "boundedNotice": "Pro Filter werden höchstens {limit} Abonnementrechnungen und {limit} Auszahlungsrechnungen angezeigt. Grenzen Sie den Zeitraum ein, um ältere Einträge zu prüfen."
+      "boundedNotice": "Pro Filter werden höchstens {limit} Abonnementrechnungen und {limit} Auszahlungsrechnungen angezeigt. Grenzen Sie den Zeitraum ein, um ältere Einträge zu prüfen.",
+      "pageSummary": "Seite {page} · {count} Dokumente",
+      "previous": "Zurück",
+      "next": "Weiter"
     }
   },
   "tableReservations": {
@@ -3049,7 +3052,10 @@
         "loadError": "Auszahlungsanfragen konnten nicht geladen werden.",
         "empty": "Noch keine Auszahlungsanfragen eingereicht.",
         "bankUnavailable": "Bankdaten nicht verfügbar",
-        "reference": "Referenz: {reference}"
+        "reference": "Referenz: {reference}",
+        "page": "Seite {page} von {total}",
+        "previous": "Zurück",
+        "next": "Weiter"
       },
       "providers": {
         "stripe": "Stripe",
@@ -3085,7 +3091,11 @@
         "unavailableTitle": "Status des Auszahlungsanbieters nicht verfügbar",
         "unavailableDescription": "Manuelle Anfragen können nicht sicher angezeigt werden, da die Anbieterkonfiguration nicht geprüft werden konnte."
       }
-    }
+    },
+    "announcementBar": "Ankündigungsleiste",
+    "announcementBarDescription": "Kurze Gutschein- oder Angebotsnachricht oben im Shop anzeigen.",
+    "announcementMessageEn": "Nachricht auf Englisch",
+    "announcementMessageDe": "Nachricht auf Deutsch"
   },
   "profile": {
     "managementTitle": "Profilverwaltung",

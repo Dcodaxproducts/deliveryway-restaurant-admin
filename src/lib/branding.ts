@@ -647,6 +647,21 @@ export const normalizeBrandingPayload = (
             "showAppPromotion",
             defaults.restaurant.branding.app.showAppPromotion,
           ),
+          announcementEnabled: getBoolean(
+            app,
+            "announcementEnabled",
+            defaults.restaurant.branding.app.announcementEnabled,
+          ),
+          announcementMessageEn: getString(
+            app,
+            "announcementMessageEn",
+            defaults.restaurant.branding.app.announcementMessageEn,
+          ),
+          announcementMessageDe: getString(
+            app,
+            "announcementMessageDe",
+            defaults.restaurant.branding.app.announcementMessageDe,
+          ),
           splashColor: getString(
             app,
             "splashColor",

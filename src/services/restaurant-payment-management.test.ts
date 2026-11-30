@@ -211,8 +211,9 @@ describe("restaurant payment management service", () => {
 
     expect(mockedHttpClient.get).toHaveBeenCalledWith(
       "/payments/restaurants/restaurant-1/payout-requests",
+      { params: { page: 1, limit: 8 } },
     );
-    expect(result).toEqual([
+    expect(result.data).toEqual([
       expect.objectContaining({
         id: "request-1",
         amount: 5000,

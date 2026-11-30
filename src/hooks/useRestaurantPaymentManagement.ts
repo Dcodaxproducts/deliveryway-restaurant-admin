@@ -21,8 +21,8 @@ export const restaurantPaymentManagementKeys = {
     ["restaurant-payment-management", restaurantId ?? ""] as const,
   wallet: (restaurantId?: string | null) =>
     ["restaurant-wallet", restaurantId ?? ""] as const,
-  payoutRequests: (restaurantId?: string | null) =>
-    ["restaurant-payout-requests", restaurantId ?? ""] as const,
+  payoutRequests: (restaurantId?: string | null, page = 1, limit = 8) =>
+    ["restaurant-payout-requests", restaurantId ?? "", page, limit] as const,
   payoutProviderRequests: (restaurantId?: string | null) =>
     ["restaurant-payout-provider-requests", restaurantId ?? ""] as const,
 };
@@ -73,11 +73,21 @@ export const useRestaurantWallet = (restaurantId?: string | null) =>
     enabled: Boolean(restaurantId),
   });
 
-export const useRestaurantPayoutRequests = (restaurantId?: string | null) =>
+export const useRestaurantPayoutRequests = (
+  restaurantId?: string | null,
+  page = 1,
+  limit = 8,
+) =>
   useQuery({
-    queryKey: restaurantPaymentManagementKeys.payoutRequests(restaurantId),
-    queryFn: () => getRestaurantPayoutRequests(restaurantId as string),
+    queryKey: restaurantPaymentManagementKeys.payoutRequests(
+      restaurantId,
+      page,
+      limit,
+    ),
+    queryFn: () =>
+      getRestaurantPayoutRequests(restaurantId as string, page, limit),
     enabled: Boolean(restaurantId),
+    placeholderData: (previousData) => previousData,
   });
 
 export const useCreateRestaurantPayoutRequest = () => {

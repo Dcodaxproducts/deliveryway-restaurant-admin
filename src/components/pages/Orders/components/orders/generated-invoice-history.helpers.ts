@@ -42,9 +42,11 @@ export const buildBillingInvoiceRequests = (scope: {
   branchId?: string | null;
 }): GeneratedInvoicesParams[] => {
   const base = buildBillingInvoiceParams(scope);
-  const kinds =
-    scope.filters.kind === "ALL" ? BILLING_INVOICE_KINDS : [scope.filters.kind];
-  return kinds.map((kind) => ({ ...base, kind }));
+  if (scope.filters.kind === "ALL") {
+    return [{ ...base, kinds: [...BILLING_INVOICE_KINDS] }];
+  }
+
+  return [{ ...base, kind: scope.filters.kind }];
 };
 
 export const isRestaurantBillingInvoice = (invoice: GeneratedInvoice) =>

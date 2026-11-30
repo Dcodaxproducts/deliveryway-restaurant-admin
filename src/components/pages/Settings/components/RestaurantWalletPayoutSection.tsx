@@ -51,8 +51,13 @@ export function RestaurantWalletPayoutSection({
 }) {
   const t = useTranslations("settings.walletPayout");
   const locale = useLocale();
+  const [payoutPage, setPayoutPage] = useState(1);
   const walletQuery = useRestaurantWallet(restaurantId);
-  const payoutRequestsQuery = useRestaurantPayoutRequests(restaurantId);
+  const payoutRequestsQuery = useRestaurantPayoutRequests(
+    restaurantId,
+    payoutPage,
+    8,
+  );
   const providerSettingsQuery =
     useRestaurantPayoutProviderRequests(restaurantId);
   const createPayoutRequest = useCreateRestaurantPayoutRequest();
@@ -581,9 +586,9 @@ export function RestaurantWalletPayoutSection({
               </p>
             ) : null}
             {!payoutRequestsQuery.isLoading && !payoutRequestsQuery.isError ? (
-              payoutRequestsQuery.data?.length ? (
+              payoutRequestsQuery.data?.data.length ? (
                 <div className="overflow-hidden rounded-xl border border-[#E8E8E8]">
-                  {payoutRequestsQuery.data.slice(0, 8).map((request) => (
+                  {payoutRequestsQuery.data.data.map((request) => (
                     <div
                       key={request.id}
                       className="space-y-2 border-b border-[#E8E8E8] px-4 py-3 last:border-b-0"
@@ -612,6 +617,40 @@ export function RestaurantWalletPayoutSection({
                       ) : null}
                     </div>
                   ))}
+                  <div className="flex items-center justify-between gap-3 border-t border-[#E8E8E8] px-4 py-3">
+                    <span className="text-xs text-gray">
+                      {t("requests.page", {
+                        page: payoutRequestsQuery.data.meta.page,
+                        total: payoutRequestsQuery.data.meta.totalPages,
+                      })}
+                    </span>
+                    <div className="flex gap-2">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        disabled={payoutPage <= 1 || payoutRequestsQuery.isFetching}
+                        onClick={() =>
+                          setPayoutPage((page) => Math.max(1, page - 1))
+                        }
+                      >
+                        {t("requests.previous")}
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        disabled={
+                          payoutPage >=
+                            payoutRequestsQuery.data.meta.totalPages ||
+                          payoutRequestsQuery.isFetching
+                        }
+                        onClick={() => setPayoutPage((page) => page + 1)}
+                      >
+                        {t("requests.next")}
+                      </Button>
+                    </div>
+                  </div>
                 </div>
               ) : (
                 <p className="rounded-xl bg-gray-50 px-3 py-3 text-sm text-gray">

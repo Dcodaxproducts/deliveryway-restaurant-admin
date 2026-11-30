@@ -412,6 +412,55 @@ export function StorefrontSettingsPage() {
               )}
             />
           </div>
+          <div className="mt-4 space-y-4 rounded-[14px] border border-gray-200 bg-gray-50/70 p-4">
+            <div className="flex items-center justify-between gap-6">
+              <div>
+                <label htmlFor="announcement-enabled" className="text-sm font-semibold text-gray-900">
+                  {t("announcementBar")}
+                </label>
+                <p className="mt-1 text-sm text-gray-500">
+                  {t("announcementBarDescription")}
+                </p>
+              </div>
+              <Controller
+                control={control}
+                name="restaurant.branding.app.announcementEnabled"
+                render={({ field }) => (
+                  <Switch
+                    id="announcement-enabled"
+                    checked={field.value}
+                    disabled={isBrandingBusy}
+                    onCheckedChange={field.onChange}
+                    className="data-[state=checked]:bg-primary"
+                  />
+                )}
+              />
+            </div>
+            <div className="grid gap-4 md:grid-cols-2">
+              <div>
+                <label htmlFor="announcement-message-en" className={BRANDING_LABEL_CLASS}>
+                  {t("announcementMessageEn")}
+                </label>
+                <Input
+                  id="announcement-message-en"
+                  maxLength={160}
+                  className={BRANDING_INPUT_CLASS}
+                  {...register("restaurant.branding.app.announcementMessageEn")}
+                />
+              </div>
+              <div>
+                <label htmlFor="announcement-message-de" className={BRANDING_LABEL_CLASS}>
+                  {t("announcementMessageDe")}
+                </label>
+                <Input
+                  id="announcement-message-de"
+                  maxLength={160}
+                  className={BRANDING_INPUT_CLASS}
+                  {...register("restaurant.branding.app.announcementMessageDe")}
+                />
+              </div>
+            </div>
+          </div>
         </div>
 
         <div className={BRANDING_PANEL_CLASS}>
