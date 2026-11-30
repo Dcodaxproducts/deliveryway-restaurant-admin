@@ -58,6 +58,21 @@ export function RestaurantWalletPayoutSection({
     payoutPage,
     8,
   );
+  useEffect(() => {
+    if (
+      payoutPage > 1 &&
+      !payoutRequestsQuery.isFetching &&
+      !payoutRequestsQuery.isError &&
+      payoutRequestsQuery.data?.data.length === 0
+    ) {
+      setPayoutPage((page) => Math.max(1, page - 1));
+    }
+  }, [
+    payoutPage,
+    payoutRequestsQuery.data?.data.length,
+    payoutRequestsQuery.isError,
+    payoutRequestsQuery.isFetching,
+  ]);
   const providerSettingsQuery =
     useRestaurantPayoutProviderRequests(restaurantId);
   const createPayoutRequest = useCreateRestaurantPayoutRequest();
