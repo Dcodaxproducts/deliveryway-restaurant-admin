@@ -6,6 +6,10 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
 import {
+  invalidateRestaurantPayoutRequestPages,
+  restaurantPaymentManagementKeys,
+} from "@/lib/restaurant-payment-management-cache";
+import {
   createRestaurantPayoutRequest,
   getRestaurantPayoutRequests,
   getRestaurantPayoutProviderRequests,
@@ -16,22 +20,7 @@ import {
   type UpdateRestaurantPaymentMethodsPayload,
 } from "@/services/restaurant-payment-management";
 
-export const restaurantPaymentManagementKeys = {
-  detail: (restaurantId?: string | null) =>
-    ["restaurant-payment-management", restaurantId ?? ""] as const,
-  wallet: (restaurantId?: string | null) =>
-    ["restaurant-wallet", restaurantId ?? ""] as const,
-  payoutRequestsPrefix: (restaurantId?: string | null) =>
-    ["restaurant-payout-requests", restaurantId ?? ""] as const,
-  payoutRequests: (restaurantId?: string | null, page = 1, limit = 8) =>
-    [
-      ...restaurantPaymentManagementKeys.payoutRequestsPrefix(restaurantId),
-      page,
-      limit,
-    ] as const,
-  payoutProviderRequests: (restaurantId?: string | null) =>
-    ["restaurant-payout-provider-requests", restaurantId ?? ""] as const,
-};
+export { restaurantPaymentManagementKeys } from "@/lib/restaurant-payment-management-cache";
 
 export const useRestaurantPaymentManagement = (
   restaurantId?: string | null,
@@ -113,11 +102,10 @@ export const useCreateRestaurantPayoutRequest = () => {
           variables.restaurantId,
         ),
       });
-      queryClient.invalidateQueries({
-        queryKey: restaurantPaymentManagementKeys.payoutRequestsPrefix(
-          variables.restaurantId,
-        ),
-      });
+      invalidateRestaurantPayoutRequestPages(
+        queryClient,
+        variables.restaurantId,
+      );
       toast.success(getLocalizedMessage("message278"));
     },
     onError: (
