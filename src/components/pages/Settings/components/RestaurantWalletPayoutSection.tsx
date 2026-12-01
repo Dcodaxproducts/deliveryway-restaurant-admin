@@ -1,16 +1,13 @@
 "use client";
 
-
 import { getLocalizedMessage } from "@/lib/localized-message";
 import {
   Banknote,
   CalendarClock,
-  CreditCard,
   Info,
   Loader2,
   RefreshCw,
   Send,
-  Wallet,
 } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
@@ -112,34 +109,11 @@ export function RestaurantWalletPayoutSection({
   const automaticEnabled = automaticPayout?.enabled ?? Boolean(enabledProvider);
   const automaticProvider =
     automaticPayout?.provider ?? enabledProvider?.provider ?? null;
-  const automaticStatus =
-    automaticPayout?.status ?? (enabledProvider ? "READY" : "MANUAL");
   const providerLabel = (provider?: string | null) => {
     const normalized = provider?.toUpperCase();
     if (normalized === "STRIPE") return t("providers.stripe");
     if (normalized === "PAYPAL") return t("providers.paypal");
     return t("providers.unknown");
-  };
-  const statusLabel = (status?: string | null) => {
-    const normalized = status?.toUpperCase();
-    if (["READY", "ACTIVE", "ENABLED"].includes(normalized || ""))
-      return t("statuses.ready");
-    if (["PENDING", "REQUESTED"].includes(normalized || ""))
-      return t("statuses.pending");
-    if (["BLOCKED", "DISABLED", "REJECTED"].includes(normalized || ""))
-      return t("statuses.blocked");
-    if (normalized === "MANUAL") return t("statuses.manual");
-    return t("statuses.unknown");
-  };
-  const reasonLabel = (reason?: string | null) => {
-    if (!reason) return t("reasons.none");
-    const normalized = reason.trim().toUpperCase();
-    if (normalized.includes("CREDENTIAL"))
-      return t("reasons.credentialsMissing");
-    if (normalized.includes("CONFIG"))
-      return t("reasons.configurationIncomplete");
-    if (normalized.includes("DISABLED")) return t("reasons.providerDisabled");
-    return t("reasons.unknown");
   };
   const approvedProviderNames = [
     ...new Set(approvedProviders.map((item) => providerLabel(item.provider))),
@@ -263,80 +237,32 @@ export function RestaurantWalletPayoutSection({
           </p>
         ) : null}
 
-        <WalletGroup
-          title={t("groups.allPeriods")}
-          subtitle={t("groups.allPeriodsSubtitle")}
+        <section
+          className="grid gap-3 lg:grid-cols-[1.4fr_1fr_1fr]"
+          aria-label={t("summaryLabel")}
+          aria-live="polite"
         >
-          <Metric
-            icon={<Wallet size={18} />}
-            label={t("metrics.available")}
-            value={
-              walletQuery.isLoading
+          <article className="rounded-2xl bg-dark p-5 text-white shadow-sm sm:p-6">
+            <p className="text-sm font-medium text-white/70">
+              {t("metrics.available")}
+            </p>
+            <p className="mt-2 break-words text-3xl font-semibold sm:text-4xl">
+              {walletQuery.isLoading
                 ? t("loading")
-                : money(reconciliation.available)
-            }
-            hint={t("hints.available")}
+                : money(reconciliation.available)}
+            </p>
+            <p className="mt-3 max-w-md text-sm leading-6 text-white/70">
+              {t("hints.available")}
+            </p>
+          </article>
+          <Metric
+            icon={<CalendarClock size={18} />}
+            label={t("metrics.nextPayout")}
+            value={date(wallet?.nextPayoutAt, true)}
+            hint={t("hints.cadence", {
+              cadence: prettyLabel(wallet?.payoutCycle),
+            })}
             strong
-          />
-          <Metric
-            icon={<Banknote size={18} />}
-            label={t("metrics.ledger")}
-            value={money(reconciliation.ledger)}
-            hint={t("hints.ledger")}
-          />
-          <Metric
-            icon={<RefreshCw size={18} />}
-            label={t("metrics.carryForward")}
-            value={money(reconciliation.carryForward.amount)}
-            hint={t("hints.carryForward")}
-          />
-          <p className="sm:col-span-2 xl:col-span-3 rounded-xl bg-primary/5 px-4 py-3 text-xs leading-5 text-gray-700">
-            {t("reconciliation", {
-              carry: money(reconciliation.carryForward.amount),
-              current: money(reconciliation.currentPeriod.amount),
-              available: money(reconciliation.available),
-            })}
-          </p>
-        </WalletGroup>
-
-        <WalletGroup
-          title={t("groups.currentPeriod")}
-          subtitle={t("groups.currentPeriodSubtitle")}
-        >
-          <Metric
-            icon={<Banknote size={18} />}
-            label={t("metrics.orders")}
-            value={money(wallet?.totalOrderAmount)}
-            hint={t("hints.orders")}
-          />
-          <Metric
-            icon={<CreditCard size={18} />}
-            label={t("metrics.platformHeld")}
-            value={money(
-              wallet?.platformCollectedAmount ?? wallet?.grossCollectedAmount,
-            )}
-            hint={t("hints.platformHeld")}
-          />
-          <Metric
-            icon={<Info size={18} />}
-            label={t("metrics.directCollected")}
-            value={money(getDirectCollectedAmount(wallet))}
-            hint={t("hints.directCollected")}
-          />
-          <Metric
-            icon={<Info size={18} />}
-            label={t("metrics.commission")}
-            value={money(wallet?.commissionLiabilityAmount)}
-            hint={t("hints.commission")}
-          />
-          <Metric
-            icon={<Info size={18} />}
-            label={t("metrics.vat", {
-              rate:
-                wallet?.vatPercentage ?? wallet?.activePlan?.vatPercentage ?? 0,
-            })}
-            value={money(wallet?.vatAmount)}
-            hint={t("hints.vat")}
           />
           <Metric
             icon={<Banknote size={18} />}
@@ -345,81 +271,124 @@ export function RestaurantWalletPayoutSection({
             hint={t("hints.netContribution")}
             strong
           />
-        </WalletGroup>
-
-        <WalletGroup
-          title={t("groups.nextPayoutFee")}
-          subtitle={t("groups.nextPayoutFeeSubtitle")}
-        >
-          <Metric
-            icon={<Wallet size={18} />}
-            label={t("metrics.payoutEstimate")}
-            value={money(wallet?.availablePayoutBalance)}
-            hint={t("hints.payoutEstimate")}
-            strong
-          />
-          <Metric
-            icon={<CalendarClock size={18} />}
-            label={t("metrics.nextPayout")}
-            value={date(wallet?.nextPayoutAt, true)}
-            hint={t("hints.cadence", {
-              cadence: prettyLabel(wallet?.payoutCycle),
-            })}
-          />
-          <Metric
-            icon={<CreditCard size={18} />}
-            label={t("metrics.automaticPayout")}
-            value={
-              automaticProvider
-                ? providerLabel(automaticProvider)
-                : t("manualPayout")
-            }
-            hint={
-              automaticPayout?.reason
-                ? reasonLabel(automaticPayout.reason)
-                : t("automaticStatus", { status: statusLabel(automaticStatus) })
-            }
-            tone={automaticEnabled ? "success" : "neutral"}
-          />
-          <Metric
-            icon={<Banknote size={18} />}
-            label={t("metrics.configuredFee")}
-            value={money(
-              wallet?.configuredMonthlyFeeAmount ?? wallet?.monthlyFeeAmount,
-            )}
-            hint={t("hints.configuredFee")}
-          />
-          <Metric
-            icon={<Banknote size={18} />}
-            label={t("metrics.collectedFee")}
-            value={money(wallet?.monthlyFeeDeductedThisMonth)}
-            hint={t("hints.collectedFee", {
-              scheduled: money(wallet?.monthlyFeeScheduledToDate),
-            })}
-          />
-          <Metric
-            icon={<CalendarClock size={18} />}
-            label={t("metrics.dueNext")}
-            value={money(wallet?.monthlyFeeDueNextPayoutAmount)}
-            hint={t("hints.dueNext")}
-          />
-          <Metric
-            icon={<Info size={18} />}
-            label={t("metrics.outstandingFee")}
-            value={money(wallet?.monthlyFeeOutstandingAmount)}
-            hint={t("hints.outstandingFee")}
-          />
-        </WalletGroup>
+        </section>
 
         <section
-          className="rounded-2xl border border-amber-200 bg-amber-50/70 p-4"
-          aria-labelledby="customer-wallet-exposure-title"
+          className="rounded-2xl border border-[#E8E8E8] bg-white p-4 sm:p-5"
+          aria-labelledby="wallet-breakdown-title"
         >
-          <div className="flex items-start gap-3">
-            <div className="mt-0.5 rounded-lg bg-amber-100 p-2 text-amber-800">
-              <Wallet size={18} />
-            </div>
-            <div className="min-w-0">
+          <div className="flex flex-col gap-1">
+            <h3
+              id="wallet-breakdown-title"
+              className="text-base font-semibold text-dark"
+            >
+              {t("breakdown.title")}
+            </h3>
+            <p className="text-sm leading-6 text-gray">
+              {t("breakdown.description")}
+            </p>
+          </div>
+          <dl className="mt-4 divide-y divide-gray-100">
+            {[
+              [
+                t("metrics.orders"),
+                money(wallet?.totalOrderAmount),
+                t("hints.orders"),
+              ],
+              [
+                t("metrics.platformHeld"),
+                money(
+                  wallet?.platformCollectedAmount ??
+                    wallet?.grossCollectedAmount,
+                ),
+                t("hints.platformHeld"),
+              ],
+              [
+                t("metrics.directCollected"),
+                money(getDirectCollectedAmount(wallet)),
+                t("hints.directCollected"),
+              ],
+              [
+                t("metrics.commission"),
+                money(wallet?.commissionLiabilityAmount),
+                t("hints.commission"),
+              ],
+              [
+                t("metrics.vat", {
+                  rate:
+                    wallet?.vatPercentage ??
+                    wallet?.activePlan?.vatPercentage ??
+                    0,
+                }),
+                money(wallet?.vatAmount),
+                t("hints.vat"),
+              ],
+              [
+                t("metrics.dueNext"),
+                money(wallet?.monthlyFeeDueNextPayoutAmount),
+                t("hints.dueNext"),
+              ],
+            ].map(([label, value, explanation]) => (
+              <div
+                key={label}
+                className="grid gap-1 py-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-x-6"
+              >
+                <dt className="text-sm font-medium text-dark">
+                  {label}
+                  <span className="mt-0.5 block text-xs font-normal leading-5 text-gray">
+                    {explanation}
+                  </span>
+                </dt>
+                <dd className="text-base font-semibold text-dark sm:text-right">
+                  {value}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+
+        <details className="group rounded-2xl border border-[#E8E8E8] bg-[#FAFBFC]">
+          <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 rounded-2xl px-4 py-3 font-semibold text-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <span>{t("details.title")}</span>
+            <span className="text-sm font-normal text-gray group-open:hidden">
+              {t("details.show")}
+            </span>
+            <span className="hidden text-sm font-normal text-gray group-open:inline">
+              {t("details.hide")}
+            </span>
+          </summary>
+          <div className="space-y-4 border-t border-[#E8E8E8] p-4">
+            <WalletGroup
+              title={t("groups.allPeriods")}
+              subtitle={t("groups.allPeriodsSubtitle")}
+            >
+              <Metric
+                label={t("metrics.ledger")}
+                value={money(reconciliation.ledger)}
+                hint={t("hints.ledger")}
+              />
+              <Metric
+                label={t("metrics.carryForward")}
+                value={money(reconciliation.carryForward.amount)}
+                hint={t("hints.carryForward")}
+              />
+              <Metric
+                label={t("metrics.outstandingFee")}
+                value={money(wallet?.monthlyFeeOutstandingAmount)}
+                hint={t("hints.outstandingFee")}
+              />
+            </WalletGroup>
+            <p className="rounded-xl bg-primary/5 px-4 py-3 text-xs leading-5 text-gray-700">
+              {t("reconciliation", {
+                carry: money(reconciliation.carryForward.amount),
+                current: money(reconciliation.currentPeriod.amount),
+                available: money(reconciliation.available),
+              })}
+            </p>
+            <section
+              className="rounded-xl border border-amber-200 bg-amber-50/70 p-4"
+              aria-labelledby="customer-wallet-exposure-title"
+            >
               <h3
                 id="customer-wallet-exposure-title"
                 className="font-semibold text-amber-950"
@@ -429,24 +398,23 @@ export function RestaurantWalletPayoutSection({
               <p className="mt-1 text-sm leading-5 text-amber-900">
                 {t("customerExposure.description")}
               </p>
-            </div>
+              <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                <Metric
+                  label={t("customerExposure.total")}
+                  value={money(wallet?.customerWalletExposure?.totalBalance)}
+                />
+                <Metric
+                  label={t("customerExposure.accounts")}
+                  value={
+                    wallet?.customerWalletExposure?.accountCount == null
+                      ? t("notAvailable")
+                      : String(wallet.customerWalletExposure.accountCount)
+                  }
+                />
+              </div>
+            </section>
           </div>
-          <div className="mt-4 grid gap-3 sm:grid-cols-2">
-            <Metric
-              label={t("customerExposure.total")}
-              value={money(wallet?.customerWalletExposure?.totalBalance)}
-            />
-            <Metric
-              label={t("customerExposure.accounts")}
-              value={
-                wallet?.customerWalletExposure?.accountCount === null ||
-                wallet?.customerWalletExposure?.accountCount === undefined
-                  ? t("notAvailable")
-                  : String(wallet.customerWalletExposure.accountCount)
-              }
-            />
-          </div>
-        </section>
+        </details>
 
         <div className="grid gap-5 xl:grid-cols-[1fr_1.1fr]">
           {providerSettingsQuery.isLoading ? (
@@ -653,8 +621,7 @@ export function RestaurantWalletPayoutSection({
                 nextLabel={t("requests.next")}
                 page={payoutPage}
                 hasNextPage={
-                  payoutPage <
-                  (payoutRequestsQuery.data?.meta.totalPages ?? 1)
+                  payoutPage < (payoutRequestsQuery.data?.meta.totalPages ?? 1)
                 }
                 isLoading={
                   payoutRequestsQuery.isLoading ||

@@ -2973,7 +2973,7 @@
     "saveBranding": "Branding speichern",
     "walletPayout": {
       "title": "Wallet & Auszahlungen",
-      "description": "Guthaben bleiben über Abonnement- und Abrechnungszeiträume hinweg bestehen. Eine Verlängerung ändert die Ansicht des aktuellen Zeitraums, setzt aber weder Wallet-Ledger noch verfügbares Auszahlungsguthaben zurück.",
+      "description": "Sehen Sie, was jetzt ausgezahlt werden kann, wann die nächste Auszahlung erwartet wird und was dieser Zeitraum beiträgt.",
       "currentPeriodDates": "Aktueller Abrechnungszeitraum: {from} – {to}",
       "refresh": "Aktualisieren",
       "loadError": "Restaurant-Wallet konnte nicht geladen werden.",
@@ -2997,17 +2997,17 @@
         "ledger": "Ledger-Saldo",
         "carryForward": "Übertrag",
         "orders": "Erfolgreiche Bestellungen",
-        "platformHeld": "Von Plattform gehalten",
-        "directCollected": "Direkt / außerhalb der Plattform",
-        "commission": "Plattformprovision",
-        "vat": "MwSt. ({rate} %)",
-        "netContribution": "Nettobeitrag",
+        "platformHeld": "Online eingezogen",
+        "directCollected": "Von Ihnen kassiert",
+        "commission": "Servicegebühr",
+        "vat": "Steuer auf Gebühren ({rate} %)",
+        "netContribution": "Netto im aktuellen Zeitraum",
         "payoutEstimate": "Auszahlungsschätzung",
         "nextPayout": "Nächste Auszahlung",
         "automaticPayout": "Automatische Auszahlung",
         "configuredFee": "Konfigurierte Monatsgebühr",
         "collectedFee": "Diesen Monat eingezogen",
-        "dueNext": "Bei nächster Auszahlung fällig",
+        "dueNext": "Gebühr bei nächster Auszahlung",
         "outstandingFee": "Offene Gebühr"
       },
       "hints": {
@@ -3090,6 +3090,16 @@
         "checkingDescription": "Manuelle Anfragen bleiben ausgeblendet, bis der genehmigte Anbieterstatus bekannt ist.",
         "unavailableTitle": "Status des Auszahlungsanbieters nicht verfügbar",
         "unavailableDescription": "Manuelle Anfragen können nicht sicher angezeigt werden, da die Anbieterkonfiguration nicht geprüft werden konnte."
+      },
+      "summaryLabel": "Auszahlungsübersicht",
+      "breakdown": {
+        "title": "Zusammensetzung dieses Zeitraums",
+        "description": "Kurzübersicht zu Umsatz, Zahlungseingängen und Abzügen im aktuellen Zeitraum."
+      },
+      "details": {
+        "title": "Buchhaltungsdetails",
+        "show": "Details anzeigen",
+        "hide": "Details ausblenden"
       }
     },
     "announcementBar": "Ankündigungsleiste",

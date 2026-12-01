@@ -2973,7 +2973,7 @@
     "saveBranding": "Save branding",
     "walletPayout": {
       "title": "Wallet & payouts",
-      "description": "Balances continue across subscription and billing periods. A renewal changes the current-period view; it does not reset the wallet ledger or available payout.",
+      "description": "See what can be paid out now, when the next payout is expected, and how this period contributes.",
       "currentPeriodDates": "Current billing period: {from} – {to}",
       "refresh": "Refresh",
       "loadError": "Unable to load restaurant wallet.",
@@ -2997,17 +2997,17 @@
         "ledger": "Ledger balance",
         "carryForward": "Carry-forward",
         "orders": "Successful orders",
-        "platformHeld": "Platform-held",
-        "directCollected": "Direct / non-platform",
-        "commission": "Platform commission",
-        "vat": "VAT ({rate}%)",
-        "netContribution": "Net contribution",
+        "platformHeld": "Collected online",
+        "directCollected": "Collected by you",
+        "commission": "Service fee",
+        "vat": "Tax on fees ({rate}%)",
+        "netContribution": "Current-period net",
         "payoutEstimate": "Payout estimate",
         "nextPayout": "Next payout",
         "automaticPayout": "Automatic payout",
         "configuredFee": "Configured monthly fee",
         "collectedFee": "Collected this month",
-        "dueNext": "Due next payout",
+        "dueNext": "Fee at next payout",
         "outstandingFee": "Outstanding fee"
       },
       "hints": {
@@ -3090,6 +3090,16 @@
         "checkingDescription": "Manual requests stay hidden until the approved provider status is known.",
         "unavailableTitle": "Payout provider status unavailable",
         "unavailableDescription": "Manual requests cannot be shown safely because provider configuration could not be verified."
+      },
+      "summaryLabel": "Payout summary",
+      "breakdown": {
+        "title": "How this period adds up",
+        "description": "A short view of sales, money collected and deductions for the current period."
+      },
+      "details": {
+        "title": "Accounting details",
+        "show": "Show details",
+        "hide": "Hide details"
       }
     },
     "announcementBar": "Announcement bar",

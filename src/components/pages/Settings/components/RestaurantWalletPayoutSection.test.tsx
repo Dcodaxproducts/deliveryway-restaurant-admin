@@ -1,11 +1,21 @@
 // @vitest-environment jsdom
 
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { RestaurantWalletPayoutSection } from "./RestaurantWalletPayoutSection";
 
-const payoutCalls: Array<{ restaurantId?: string | null; page: number; limit: number }> = [];
+const payoutCalls: Array<{
+  restaurantId?: string | null;
+  page: number;
+  limit: number;
+}> = [];
 let totalPages = 2;
 const request = {
   id: "payout-1",
@@ -18,7 +28,8 @@ const request = {
 vi.mock("next-intl", () => ({
   useLocale: () => "en",
   useTranslations: () => (key: string, values?: Record<string, unknown>) => {
-    if (key === "requests.page") return `Page ${values?.page} of ${values?.total}`;
+    if (key === "requests.page")
+      return `Page ${values?.page} of ${values?.total}`;
     if (key === "requests.previous") return "Previous";
     if (key === "requests.next") return "Next";
     return key;
@@ -29,7 +40,8 @@ vi.mock("@/lib/localized-message", () => ({
 }));
 vi.mock("@/hooks/useCurrency", () => ({
   useCurrency: () => ({
-    formatMoney: (value: unknown, currency: string) => `${value ?? 0} ${currency}`,
+    formatMoney: (value: unknown, currency: string) =>
+      `${value ?? 0} ${currency}`,
     resolveCurrency: (currency?: string) => currency || "EUR",
   }),
 }));
@@ -64,7 +76,10 @@ vi.mock("@/hooks/useRestaurantPaymentManagement", () => ({
     isError: false,
     refetch: vi.fn(),
   }),
-  useCreateRestaurantPayoutRequest: () => ({ isPending: false, mutate: vi.fn() }),
+  useCreateRestaurantPayoutRequest: () => ({
+    isPending: false,
+    mutate: vi.fn(),
+  }),
 }));
 
 afterEach(cleanup);
@@ -75,6 +90,20 @@ describe("RestaurantWalletPayoutSection pagination", () => {
     totalPages = 2;
   });
 
+  it("prioritizes payout, next date and period net with details disclosed separately", () => {
+    render(
+      <RestaurantWalletPayoutSection
+        restaurantId="restaurant-1"
+        canRequestPayout
+      />,
+    );
+    const summary = screen.getByRole("region", { name: "summaryLabel" });
+    expect(summary.textContent).toContain("metrics.available");
+    expect(summary.textContent).toContain("metrics.nextPayout");
+    expect(summary.textContent).toContain("metrics.netContribution");
+    expect(screen.getByText("details.title").closest("details")).toBeTruthy();
+  });
+
   it("requests bounded pages and recovers from an empty out-of-range page", async () => {
     render(
       <RestaurantWalletPayoutSection
@@ -82,7 +111,9 @@ describe("RestaurantWalletPayoutSection pagination", () => {
         canRequestPayout
       />,
     );
-    expect(screen.getByRole("navigation", { name: "Page 1 of 2" })).toBeTruthy();
+    expect(
+      screen.getByRole("navigation", { name: "Page 1 of 2" }),
+    ).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Next" }));
     await waitFor(() => {
       expect(
@@ -95,7 +126,9 @@ describe("RestaurantWalletPayoutSection pagination", () => {
       ).toBe(true);
     });
     await waitFor(() => {
-      expect(screen.getByRole("navigation", { name: "Page 1 of 2" })).toBeTruthy();
+      expect(
+        screen.getByRole("navigation", { name: "Page 1 of 2" }),
+      ).toBeTruthy();
     });
   });
 
@@ -107,8 +140,14 @@ describe("RestaurantWalletPayoutSection pagination", () => {
         canRequestPayout
       />,
     );
-    expect(screen.getByRole("navigation", { name: "Page 1 of 1" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Previous" }).hasAttribute("disabled")).toBe(true);
-    expect(screen.getByRole("button", { name: "Next" }).hasAttribute("disabled")).toBe(true);
+    expect(
+      screen.getByRole("navigation", { name: "Page 1 of 1" }),
+    ).toBeTruthy();
+    expect(
+      screen.getByRole("button", { name: "Previous" }).hasAttribute("disabled"),
+    ).toBe(true);
+    expect(
+      screen.getByRole("button", { name: "Next" }).hasAttribute("disabled"),
+    ).toBe(true);
   });
 });
