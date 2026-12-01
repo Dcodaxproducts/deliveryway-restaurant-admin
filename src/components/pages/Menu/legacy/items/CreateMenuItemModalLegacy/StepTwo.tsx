@@ -1015,7 +1015,7 @@ const StepTwo = forwardRef(({ form, setForm }: any, ref: any) => {
             value={form.allergenPdfUrl || ""}
             onChange={(e) => update("allergenPdfUrl", e.target.value)}
             onBlur={(e) => validateField("allergenPdfUrl", e.target.value)}
-            placeholder="https://example.com/allergen-info.pdf"
+            placeholder="https://www.beispielrestaurant.de/allergeninformationen.pdf"
             className="h-[44px] rounded-[12px] border-gray-300 focus:border-gray-400"
           />
 

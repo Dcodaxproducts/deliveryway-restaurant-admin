@@ -556,7 +556,7 @@ export function RestaurantWalletPayoutSection({
                   label={t("request.phone")}
                   value={phone}
                   onChange={setPhone}
-                  placeholder="+49..."
+                  placeholder="+49 30 12345678"
                 />
               </div>
               <div className={formGroupClassName}>

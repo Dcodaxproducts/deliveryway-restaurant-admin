@@ -78,7 +78,7 @@ describe("pos cart service", () => {
       customerId: "customer-1",
       branchId: "branch-1",
       address: {
-        street: "Main Street",
+        street: "Musterstraße",
         area: "12",
         postalCode: "10115",
         city: "Berlin",
@@ -92,7 +92,7 @@ describe("pos cart service", () => {
     expect(mockedApi.post).toHaveBeenCalledWith("/addresses", {
       customerId: "customer-1",
       branchId: "branch-1",
-      street: "Main Street",
+      street: "Musterstraße",
       houseNumber: "12",
       postalCode: "10115",
       city: "Berlin",

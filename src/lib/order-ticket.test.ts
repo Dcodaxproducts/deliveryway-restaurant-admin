@@ -43,11 +43,11 @@ describe("order ticket", () => {
       isScheduled: true,
       customer: {
         fullName: "Ada Lovelace",
-        email: "ada@example.com",
+        email: "anna.mueller@beispiel.de",
         phone: "+49 123",
       },
       deliveryAddress: {
-        street: "Main Street 1",
+        street: "Musterstraße 1",
         postalCode: "10115",
         city: "Berlin",
         country: "DE",
@@ -80,8 +80,8 @@ describe("order ticket", () => {
 
     const html = buildOrderTicketHtml(ticket, "80MM");
 
-    expect(html).toContain("ada@example.com");
-    expect(html).toContain("Main Street 1, 10115 Berlin, DE");
+    expect(html).toContain("anna.mueller@beispiel.de");
+    expect(html).toContain("Musterstraße 1, 10115 Berlin, DE");
     expect(html).toContain("Extra cheese × 2");
     expect(html).toContain("Special instructions: No onions");
     expect(html).toContain("Delivery fee:");
@@ -123,26 +123,26 @@ describe("order ticket", () => {
   it("removes the synthetic Customer surname", () => {
     const ticket = normalizeOrderTicket({
       id: "guest-order",
-      customer: { fullName: "Bilal Customer" },
+      customer: { fullName: "Max Customer" },
       items: [],
     });
 
-    expect(ticket.customerName).toBe("Bilal");
+    expect(ticket.customerName).toBe("Max");
   });
 
   it("prints supplied walk-in name and phone on the receipt", () => {
     const ticket = normalizeOrderTicket({
       id: "walk-in-order",
-      customer: { fullName: "Bilal Shah", phone: "+49 123456789" },
+      customer: { fullName: "Max Mustermann", phone: "+49 123456789" },
       items: [],
     });
     const html = buildOrderTicketHtml(ticket, "80MM");
 
     expect(ticket).toMatchObject({
-      customerName: "Bilal Shah",
+      customerName: "Max Mustermann",
       customerPhone: "+49 123456789",
     });
-    expect(html).toContain("Bilal Shah");
+    expect(html).toContain("Max Mustermann");
     expect(html).toContain("+49 123456789");
   });
 

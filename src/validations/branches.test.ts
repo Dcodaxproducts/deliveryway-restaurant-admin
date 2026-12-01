@@ -13,12 +13,12 @@ describe("branch service charge validation", () => {
   it("accepts backend-supported branch address fields on create", () => {
     const result = createBranchSchema.safeParse({
       ...createBranchPayload,
-      street: "Street 12",
+      street: "Musterstraße 12",
       shopNumber: "Shop 4",
-      postalCode: "54000",
-      city: "Lahore",
-      state: "Punjab",
-      country: "Pakistan",
+      postalCode: "10115",
+      city: "Berlin",
+      state: "Berlin",
+      country: "Germany",
       lat: "31.5204",
       lng: "74.3587",
     });

@@ -567,9 +567,9 @@ describe("branding helpers", () => {
         restaurant: {
           supportContact: {
             email: "support@example.com",
-            phone: "+10000000000",
-            whatsapp: "+19999999999",
-            address: "123 Hidden Street",
+            phone: "+493012345678",
+            whatsapp: "+493099999999",
+            address: "Musterstraße 123",
           },
         },
       }),
@@ -577,8 +577,8 @@ describe("branding helpers", () => {
 
     expect(patchPayload.supportContact).toEqual({
       email: "support@example.com",
-      phone: "+10000000000",
-      whatsapp: "+19999999999",
+      phone: "+493012345678",
+      whatsapp: "+493099999999",
     });
     expect("address" in patchPayload.supportContact).toBe(false);
   });

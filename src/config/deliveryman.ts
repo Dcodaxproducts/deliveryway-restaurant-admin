@@ -39,9 +39,9 @@ export const statsData: StatItem[] = [
 export const deliveryManData = [
     {
         sl: 1,
-        deliveryManName: "Emilia Johanson",
-        phone: "+921212121212",
-        email: "example@gmail.com",
+        deliveryManName: "Anna Müller",
+        phone: "+493012345678",
+        email: "anna.mueller@beispiel.de",
         orderLimit: 3,
         branch: {
             currentlyAssign: 43,
@@ -53,9 +53,9 @@ export const deliveryManData = [
     // Add 6 more similar objects to make a total of 7
     {
         sl: 2,
-        deliveryManName: "Emilia Johanson",
-        phone: "+921212121212",
-        email: "example@gmail.com",
+        deliveryManName: "Anna Müller",
+        phone: "+493012345678",
+        email: "anna.mueller@beispiel.de",
         orderLimit: 3,
         branch: {
             currentlyAssign: 43,
@@ -66,9 +66,9 @@ export const deliveryManData = [
     },
     {
         sl: 3,
-        deliveryManName: "Emilia Johanson",
-        phone: "+921212121212",
-        email: "example@gmail.com",
+        deliveryManName: "Anna Müller",
+        phone: "+493012345678",
+        email: "anna.mueller@beispiel.de",
         orderLimit: 3,
         branch: {
             currentlyAssign: 43,
@@ -79,9 +79,9 @@ export const deliveryManData = [
     },
     {
         sl: 4,
-        deliveryManName: "Emilia Johanson",
-        phone: "+921212121212",
-        email: "example@gmail.com",
+        deliveryManName: "Anna Müller",
+        phone: "+493012345678",
+        email: "anna.mueller@beispiel.de",
         orderLimit: 3,
         branch: {
             currentlyAssign: 43,
@@ -92,9 +92,9 @@ export const deliveryManData = [
     },
     {
         sl: 5,
-        deliveryManName: "Emilia Johanson",
-        phone: "+921212121212",
-        email: "example@gmail.com",
+        deliveryManName: "Anna Müller",
+        phone: "+493012345678",
+        email: "anna.mueller@beispiel.de",
         orderLimit: 3,
         branch: {
             currentlyAssign: 43,
@@ -105,9 +105,9 @@ export const deliveryManData = [
     },
     {
         sl: 6,
-        deliveryManName: "Emilia Johanson",
-        phone: "+921212121212",
-        email: "example@gmail.com",
+        deliveryManName: "Anna Müller",
+        phone: "+493012345678",
+        email: "anna.mueller@beispiel.de",
         orderLimit: 3,
         branch: {
             currentlyAssign: 43,
@@ -118,9 +118,9 @@ export const deliveryManData = [
     },
     {
         sl: 7,
-        deliveryManName: "Emilia Johanson",
-        phone: "+921212121212",
-        email: "example@gmail.com",
+        deliveryManName: "Anna Müller",
+        phone: "+493012345678",
+        email: "anna.mueller@beispiel.de",
         orderLimit: 3,
         branch: {
             currentlyAssign: 43,

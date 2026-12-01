@@ -234,8 +234,8 @@ describe("branding service", () => {
             bio: "Patch bio",
             supportContact: {
               email: "support@patch.example.com",
-              phone: "+10000000000",
-              whatsapp: "+19999999999",
+              phone: "+493012345678",
+              whatsapp: "+493099999999",
               address: "Hidden address",
             },
             socialMedia: {
@@ -274,8 +274,8 @@ describe("branding service", () => {
         bio: "Patch bio",
         supportContact: {
           email: "support@patch.example.com",
-          phone: "+10000000000",
-          whatsapp: "+19999999999",
+          phone: "+493012345678",
+          whatsapp: "+493099999999",
         },
         socialMedia: {
           website: "https://patch.example.com",
@@ -327,9 +327,9 @@ describe("branding service", () => {
           settings: { printing: { enabled: true } },
           supportContact: {
             email: "support@real.example.com",
-            phone: "+10000000000",
-            whatsapp: "+19999999999",
-            address: "123 Real Street",
+            phone: "+493012345678",
+            whatsapp: "+493099999999",
+            address: "Musterstraße 123",
           },
           socialMedia: {
             website: "https://real.example.com",
@@ -374,8 +374,8 @@ describe("branding service", () => {
         bio: "Real profile bio",
         supportContact: {
           email: "support@real.example.com",
-          phone: "+10000000000",
-          whatsapp: "+19999999999",
+          phone: "+493012345678",
+          whatsapp: "+493099999999",
         },
         socialMedia: {
           website: "https://real.example.com",

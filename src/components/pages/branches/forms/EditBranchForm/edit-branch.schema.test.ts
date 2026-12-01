@@ -3,12 +3,12 @@ import { describe, expect, it } from "vitest";
 import { editBranchSchema } from "@/components/pages/branches/forms/EditBranchForm/edit-branch.schema";
 
 const validEditBranchPayload = {
-  name: "Blue Area",
+  name: "Berlin Mitte",
   branchAdmin: {
-    email: "branch@example.com",
-    firstName: "Ali",
-    lastName: "Khan",
-    phone: "+923001234567",
+    email: "filiale@beispielrestaurant.de",
+    firstName: "Max",
+    lastName: "Mustermann",
+    phone: "+493012345678",
     password: "",
   },
 };

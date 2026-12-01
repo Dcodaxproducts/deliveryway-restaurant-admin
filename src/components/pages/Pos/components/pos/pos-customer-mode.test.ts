@@ -20,15 +20,15 @@ describe("POS customer mode", () => {
 
   it("does not leak guest draft values across restaurants", () => {
     const raw = serializePosWalkInDraft("restaurant-1", {
-      name: "Bilal Shah",
+      name: "Max Mustermann",
       phone: "+49123456789",
-      email: "bilal@example.com",
+      email: "max.mustermann@beispiel.de",
     });
 
     expect(parsePosWalkInDraft(raw, "restaurant-1")).toEqual({
-      name: "Bilal Shah",
+      name: "Max Mustermann",
       phone: "+49123456789",
-      email: "bilal@example.com",
+      email: "max.mustermann@beispiel.de",
     });
     expect(parsePosWalkInDraft(raw, "restaurant-2")).toEqual(
       emptyPosWalkInDraft(),
@@ -45,17 +45,17 @@ describe("POS customer mode", () => {
           isGuest: true,
         },
         {
-          name: "Bilal Shah",
+          name: "Max Mustermann",
           phone: "+49123456789",
-          email: "bilal@example.com",
+          email: "max.mustermann@beispiel.de",
         },
       ),
     ).toMatchObject({
       id: "guest-1",
-      firstName: "Bilal",
-      lastName: "Shah",
+      firstName: "Max",
+      lastName: "Mustermann",
       phone: "+49123456789",
-      email: "bilal@example.com",
+      email: "max.mustermann@beispiel.de",
       isGuest: true,
     });
   });

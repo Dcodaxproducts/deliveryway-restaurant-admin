@@ -29,14 +29,14 @@ describe("legal profile service", () => {
           restaurantId: "restaurant-1",
           legalProfile: {
             ownerName: "Amina Owner",
-            legalBusinessName: "DeliveryWays Kitchen LLC",
+            legalBusinessName: "DeliveryWays Kitchen GmbH",
             taxNumber: "VAT-123",
             businessAddress: {
-              street: "Street 12",
+              street: "Musterstraße 12",
               shopNumber: "Shop 7",
-              state: "Punjab",
-              city: "Lahore",
-              country: "Pakistan",
+              state: "Berlin",
+              city: "Berlin",
+              country: "Germany",
             },
             contractText: "Legal terms",
           },
@@ -45,14 +45,14 @@ describe("legal profile service", () => {
     ).toEqual({
       restaurantId: "restaurant-1",
       ownerName: "Amina Owner",
-      legalBusinessName: "DeliveryWays Kitchen LLC",
+      legalBusinessName: "DeliveryWays Kitchen GmbH",
       taxNumber: "VAT-123",
       businessAddress: {
-        street: "Street 12",
+        street: "Musterstraße 12",
         shopNumber: "Shop 7",
-        state: "Punjab",
-        city: "Lahore",
-        country: "Pakistan",
+        state: "Berlin",
+        city: "Berlin",
+        country: "Germany",
       },
       contractText: "Legal terms",
     });
@@ -87,14 +87,14 @@ describe("legal profile service", () => {
   it("patches legal profile payload", async () => {
     const payload = {
       ownerName: "Amina Owner",
-      legalBusinessName: "DeliveryWays Kitchen LLC",
+      legalBusinessName: "DeliveryWays Kitchen GmbH",
       taxNumber: "VAT-123",
       businessAddress: {
-        street: "Street 12",
+        street: "Musterstraße 12",
         shopNumber: null,
-        state: "Punjab",
-        city: "Lahore",
-        country: "Pakistan",
+        state: "Berlin",
+        city: "Berlin",
+        country: "Germany",
       },
       contractText: "Legal terms",
     };
