@@ -5,6 +5,9 @@ import type { PrintingPaperSize } from "@/services/printing";
 type TicketModifier = {
   name: string;
   quantity: number;
+  unitPrice?: number;
+  includedQuantity?: number;
+  chargedQuantity?: number;
 };
 
 type TicketItem = {
@@ -15,6 +18,10 @@ type TicketItem = {
   lineTotal?: number;
   note?: string;
   modifiers: TicketModifier[];
+  dealQuantity?: number;
+  dealTotal?: number;
+  legacyDealSnapshot?: boolean;
+  includedItems?: TicketItem[];
 };
 
 export type OrderTicket = {
@@ -110,7 +117,21 @@ const normalizeModifiers = (value: unknown): TicketModifier[] => {
 
     return [
       ...(name
-        ? [{ name, quantity: readNumber(modifier, "quantity", 1) ?? 1 }]
+        ? [
+            {
+              name,
+              quantity: readNumber(modifier, "quantity", 1) ?? 1,
+              unitPrice: readNumber(modifier, "unitPrice", 0) ?? 0,
+              includedQuantity:
+                readNumber(modifier, "includedQuantity", 0) ?? 0,
+              chargedQuantity:
+                readNumber(
+                  modifier,
+                  "chargedQuantity",
+                  readNumber(modifier, "quantity", 1) ?? 1,
+                ) ?? 0,
+            },
+          ]
         : []),
       ...nested,
     ];
@@ -122,7 +143,7 @@ const normalizeItems = (
   fallbackDealLabel = "Deal",
 ): TicketItem[] =>
   Array.isArray(value)
-    ? value.flatMap((entry) => {
+    ? value.flatMap((entry): TicketItem[] => {
         const item = asRecord(entry);
         const itemType = readString(item, "type")?.toUpperCase();
         const includedItems = Array.isArray(item?.items)
@@ -145,10 +166,25 @@ const normalizeItems = (
             fallbackDealLabel,
           );
 
-          return normalizedIncludedItems.map((includedItem, index) => ({
-            ...includedItem,
-            dealLabel: index === 0 ? dealLabel : undefined,
-          }));
+          const dealQuantity = readNumber(item, "quantity");
+          const dealTotal = readNumber(item, "dealTotal");
+          return [
+            {
+              name: dealLabel,
+              dealLabel,
+              quantity: dealQuantity ?? 1,
+              dealQuantity,
+              dealTotal,
+              lineTotal: dealTotal,
+              legacyDealSnapshot:
+                dealQuantity === undefined || dealTotal === undefined,
+              modifiers: [],
+              includedItems: normalizedIncludedItems.map((includedItem) => ({
+                ...includedItem,
+                dealLabel: undefined,
+              })),
+            },
+          ];
         }
         const name =
           readString(item, "name") ?? readString(item, "menuItemName");
@@ -273,9 +309,38 @@ export const buildOrderTicketHtml = (
     }).format(value)} ${escapeHtml(ticket.currency ?? "")}`.trim();
   const itemRows = ticket.items
     .map((item) => {
-      const dealBanner = item.dealLabel
-        ? `<div style="border:1px solid #000;padding:4px 6px;margin:0 0 6px;font-weight:700">DEAL: ${escapeHtml(item.dealLabel)}</div>`
-        : "";
+      if (item.includedItems) {
+        const quantity = item.dealQuantity ?? "?";
+        const total =
+          typeof item.dealTotal === "number"
+            ? money(item.dealTotal)
+            : "Historischer Deal / Legacy deal";
+        const components = item.includedItems
+          .map((component) => {
+            const variation = component.variationName
+              ? ` (${escapeHtml(component.variationName)})`
+              : "";
+            const modifiers = component.modifiers
+              .map((modifier) => {
+                const surcharge =
+                  (modifier.unitPrice ?? 0) *
+                  (modifier.chargedQuantity ?? modifier.quantity) *
+                  component.quantity;
+                const detail =
+                  surcharge > 0
+                    ? `Aufpreis / surcharge +${money(surcharge)}`
+                    : "inklusive / included";
+                return `<div style="padding-left:10px">+ ${escapeHtml(modifier.name)} × ${modifier.quantity} <span>(${detail})</span></div>`;
+              })
+              .join("");
+            const note = component.note
+              ? `<div style="padding-left:10px;font-weight:700">Hinweis / note: ${escapeHtml(component.note)}</div>`
+              : "";
+            return `<div style="padding:3px 0;border-top:1px dotted #777"><strong>↳ ${component.quantity} × ${escapeHtml(component.name)}</strong>${variation}${modifiers}${note}</div>`;
+          })
+          .join("");
+        return `<div style="box-sizing:border-box;max-width:100%;border:2px solid #000;padding:6px;margin:0 0 10px;overflow-wrap:anywhere"><div style="display:flex;justify-content:space-between;gap:6px;font-weight:800"><span>DEAL: ${quantity} × ${escapeHtml(item.dealLabel ?? item.name)}</span><span style="white-space:nowrap">${total}</span></div><div style="font-size:.82em;margin:2px 0 4px">Enthalten / included</div>${components}</div>`;
+      }
       const variation = item.variationName
         ? ` <span style="font-weight:400">(${escapeHtml(item.variationName)})</span>`
         : "";
@@ -294,7 +359,7 @@ export const buildOrderTicketHtml = (
       const note = item.note
         ? `<div style="padding-left:12px;font-weight:700">Special instructions: ${escapeHtml(item.note)}</div>`
         : "";
-      return `${dealBanner}<div style="margin:0 0 8px">${lineTotal}<strong>${item.quantity} × ${escapeHtml(item.name)}</strong>${variation}${modifiers}${note}</div>`;
+      return `<div style="margin:0 0 8px">${lineTotal}<strong>${item.quantity} × ${escapeHtml(item.name)}</strong>${variation}${modifiers}${note}</div>`;
     })
     .join("");
   const total =
@@ -460,10 +525,50 @@ export const buildOrderTicketEscPos = (
   }
 
   for (const item of ticket.items) {
-    if (item.dealLabel) {
-      for (const line of wrapText(`DEAL: ${item.dealLabel}`, columns)) {
+    if (item.includedItems) {
+      lines.push(`${"=".repeat(columns)}\n`);
+      const heading = `DEAL: ${item.dealQuantity ?? "?"} x ${item.dealLabel ?? item.name}`;
+      for (const line of wrapText(heading, columns)) {
         lines.push(`${ESC}E\x01${line}${ESC}E\x00\n`);
       }
+      lines.push(
+        `${formatEscPosAmount(
+          "Deal total:",
+          typeof item.dealTotal === "number"
+            ? money(item.dealTotal)
+            : "legacy snapshot",
+          columns,
+        )}\n`,
+      );
+      lines.push("Included / Inklusive:\n");
+      for (const component of item.includedItems) {
+        const label = `  > ${component.quantity} x ${component.name}${component.variationName ? ` (${component.variationName})` : ""}`;
+        for (const line of wrapText(label, columns)) lines.push(`${line}\n`);
+        for (const modifier of component.modifiers) {
+          const surcharge =
+            (modifier.unitPrice ?? 0) *
+            (modifier.chargedQuantity ?? modifier.quantity) *
+            component.quantity;
+          const detail =
+            surcharge > 0 ? `surcharge +${money(surcharge)}` : "included";
+          for (const line of wrapText(
+            `    + ${modifier.name} x ${modifier.quantity} (${detail})`,
+            columns,
+          )) {
+            lines.push(`${line}\n`);
+          }
+        }
+        if (component.note) {
+          for (const line of wrapText(
+            `    Note / Hinweis: ${component.note}`,
+            columns,
+          )) {
+            lines.push(`${line}\n`);
+          }
+        }
+      }
+      lines.push(`${"=".repeat(columns)}\n`);
+      continue;
     }
     const itemLabel = `${item.quantity} x ${item.name}${item.variationName ? ` (${item.variationName})` : ""}`;
     for (const line of wrapText(itemLabel, columns)) {

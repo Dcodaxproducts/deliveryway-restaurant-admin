@@ -164,8 +164,24 @@ describe("order ticket", () => {
         {
           type: "DEAL",
           dealId: "deal-1",
+          dealName: "Family Deal",
+          quantity: 2,
+          dealTotal: 29.9,
           items: [
-            { menuItemName: "Pizza", quantity: 1 },
+            {
+              menuItemName: "Pizza",
+              quantity: 2,
+              snapshotModifiers: {
+                modifiers: [
+                  {
+                    name: "Extra cheese",
+                    quantity: 1,
+                    unitPrice: 1.5,
+                    chargedQuantity: 1,
+                  },
+                ],
+              },
+            },
             { menuItemName: "Cola", quantity: 2 },
           ],
         },
@@ -173,13 +189,25 @@ describe("order ticket", () => {
     });
 
     expect(ticket.items).toEqual([
-      expect.objectContaining({ name: "Pizza", dealLabel: "Deal deal-1" }),
-      expect.objectContaining({ name: "Cola", dealLabel: undefined }),
+      expect.objectContaining({
+        name: "Family Deal",
+        dealLabel: "Family Deal",
+        dealQuantity: 2,
+        dealTotal: 29.9,
+        includedItems: [
+          expect.objectContaining({ name: "Pizza", lineTotal: undefined }),
+          expect.objectContaining({ name: "Cola", lineTotal: undefined }),
+        ],
+      }),
     ]);
-    expect(buildOrderTicketHtml(ticket, "80MM")).toContain("DEAL: Deal deal-1");
-    expect(buildOrderTicketEscPos(ticket, "80MM")).toContain(
-      "DEAL: Deal deal-1",
-    );
+    const html = buildOrderTicketHtml(ticket, "80MM");
+    const escPos = buildOrderTicketEscPos(ticket, "80MM");
+    expect(html).toContain("DEAL: 2 × Family Deal");
+    expect(html).toContain("29,90");
+    expect(html).toContain("Aufpreis / surcharge +3,00");
+    expect(html).not.toContain("undefined");
+    expect(escPos).toContain("DEAL: 2 x Family Deal");
+    expect(escPos).toContain("surcharge +3,00");
   });
 
   it("prefers an explicit package name over the deal identifier", () => {
@@ -196,7 +224,11 @@ describe("order ticket", () => {
     });
 
     expect(ticket.items[0]).toEqual(
-      expect.objectContaining({ name: "Pizza", dealLabel: "Family Package" }),
+      expect.objectContaining({
+        name: "Family Package",
+        dealLabel: "Family Package",
+        legacyDealSnapshot: true,
+      }),
     );
   });
 
@@ -239,6 +271,71 @@ describe("order ticket", () => {
     expect(html).toContain("padding-right:4mm");
     expect(html).toContain("overflow-wrap:anywhere");
   });
+  it.each(["58MM", "80MM"] as const)(
+    "keeps multiple deals and a repeated standalone item distinct on %s",
+    (paperSize) => {
+      const ticket = normalizeOrderTicket({
+        id: "mixed-deals",
+        currency: "EUR",
+        subtotal: 31,
+        deliveryFee: 3,
+        tipAmount: 2,
+        discountAmount: 1,
+        totalAmount: 35,
+        displayItems: [
+          {
+            type: "DEAL",
+            dealId: "deal-a",
+            dealName: "Pizza Menü",
+            quantity: 1,
+            dealTotal: 12,
+            items: [
+              {
+                menuItemName: "Pizza",
+                quantity: 1,
+                lineTotal: 10,
+                snapshotModifiers: {
+                  modifiers: [
+                    {
+                      name: "Oliven",
+                      quantity: 1,
+                      unitPrice: 0,
+                      chargedQuantity: 0,
+                      includedQuantity: 1,
+                    },
+                  ],
+                },
+              },
+            ],
+          },
+          {
+            type: "ITEM",
+            menuItemName: "Pizza",
+            quantity: 1,
+            lineTotal: 9,
+          },
+          {
+            type: "DEAL",
+            dealId: "deal-b",
+            dealName: "Burger Menü",
+            quantity: 2,
+            dealTotal: 10,
+            items: [{ menuItemName: "Burger", quantity: 2, lineTotal: 10 }],
+          },
+        ],
+      });
+
+      const html = buildOrderTicketHtml(ticket, paperSize);
+      const escPos = buildOrderTicketEscPos(ticket, paperSize);
+      expect(html.match(/DEAL:/g)).toHaveLength(2);
+      expect(html).toContain("inklusive / included");
+      expect(html).toContain("Delivery fee");
+      expect(html).toContain("Tip");
+      expect(html).toContain("Discount");
+      expect(escPos.match(/DEAL:/g)).toHaveLength(2);
+      expect(escPos).toContain("included");
+    },
+  );
 });
 
 describe("buildOrderTicketEscPos", () => {
