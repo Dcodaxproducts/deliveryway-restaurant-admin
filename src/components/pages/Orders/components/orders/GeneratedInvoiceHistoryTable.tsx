@@ -76,9 +76,9 @@ export function GeneratedInvoiceHistoryTable({
   const queryClient = useQueryClient();
   const { user, branchId, isBranchAdmin } = useAuth();
   const [filters, setFilters] = useState(initialFilters);
-  const [cursorHistory, setCursorHistory] = useState<Array<string | undefined>>([
-    undefined,
-  ]);
+  const [cursorHistory, setCursorHistory] = useState<Array<string | undefined>>(
+    [undefined],
+  );
   const currentCursor = cursorHistory.at(-1);
   const resetPagination = () => setCursorHistory([undefined]);
   const updateFilters = (
@@ -99,7 +99,14 @@ export function GeneratedInvoiceHistoryTable({
 
   useEffect(() => {
     setCursorHistory([undefined]);
-  }, [filters, restaurantId, scopedBranchId, user?.restaurantId, branchId, isBranchAdmin]);
+  }, [
+    filters,
+    restaurantId,
+    scopedBranchId,
+    user?.restaurantId,
+    branchId,
+    isBranchAdmin,
+  ]);
   const billingQueries = useQueries({
     queries: requestParams.map((params) => ({
       queryKey: [
@@ -202,6 +209,36 @@ export function GeneratedInvoiceHistoryTable({
       ].includes(key)
       ? t(`invoiceStatuses.${key}`)
       : label(status);
+  };
+  const sourceLabel = (source?: GeneratedInvoice["generationSource"]) =>
+    source === "MANUAL"
+      ? t("generatedHistory.sourceManual")
+      : t("generatedHistory.sourceAutomatic");
+  const actorLabel = (invoice: GeneratedInvoice) => {
+    const actor = invoice.generatedBy;
+    if (actor?.displayName && actor.email) {
+      return `${actor.displayName} (${actor.email})`;
+    }
+    if (actor?.displayName) return actor.displayName;
+    if (actor?.email) return actor.email;
+    return actor?.id
+      ? t("generatedHistory.unknownActor")
+      : t("generatedHistory.systemActor");
+  };
+  const localeLabel = (invoiceLocale?: string | null) =>
+    invoiceLocale === "de"
+      ? t("generatedHistory.localeGerman")
+      : invoiceLocale === "en"
+        ? t("generatedHistory.localeEnglish")
+        : t("generatedHistory.localeUnknown");
+  const eventLabel = (eventType?: string | null) => {
+    const key = eventType?.toLowerCase();
+    return key &&
+      ["generated", "downloaded", "emailed", "cancelled", "recreated"].includes(
+        key,
+      )
+      ? t(`generatedHistory.eventTypes.${key}`)
+      : label(eventType);
   };
   const statusClass = (status?: string | null) =>
     ({
@@ -478,7 +515,7 @@ export function GeneratedInvoiceHistoryTable({
         <>
           <div className="hidden overflow-x-auto rounded-2xl border border-[#EEF0F4] bg-white lg:block">
             <Table
-              className={mode === "billing" ? "min-w-[1320px]" : "table-fixed"}
+              className={mode === "billing" ? "min-w-[1480px]" : "table-fixed"}
             >
               <TableHeader className="bg-[#F8FAFC]">
                 <TableRow>
@@ -494,6 +531,7 @@ export function GeneratedInvoiceHistoryTable({
                         {t("generatedHistory.total")}
                       </TableHead>
                       <TableHead>{t("generatedHistory.activity")}</TableHead>
+                      <TableHead>{t("generatedHistory.audit")}</TableHead>
                       <TableHead>{t("documentType")}</TableHead>
                       <TableHead className="text-right">
                         {t("actions")}
@@ -595,6 +633,43 @@ export function GeneratedInvoiceHistoryTable({
                             </p>
                           </TableCell>
                           <TableCell>
+                            <div className="max-w-72 space-y-1.5 text-xs">
+                              <div className="flex flex-wrap items-center gap-2">
+                                <Badge variant="outline">
+                                  {sourceLabel(invoice.generationSource)}
+                                </Badge>
+                                <span className="text-gray-500">
+                                  {localeLabel(invoice.locale)}
+                                </span>
+                              </div>
+                              <p className="break-words text-dark">
+                                <span className="text-gray-500">
+                                  {t("generatedHistory.generatedBy")}:
+                                </span>{" "}
+                                {actorLabel(invoice)}
+                              </p>
+                              {invoice.generationReason ? (
+                                <p
+                                  className="line-clamp-2 text-gray-600"
+                                  title={invoice.generationReason}
+                                >
+                                  {t("generatedHistory.reason")}:{" "}
+                                  {invoice.generationReason}
+                                </p>
+                              ) : null}
+                              {invoice.auditEvents?.[0] ? (
+                                <p className="text-gray-500">
+                                  {t("generatedHistory.latestEvent")}:{" "}
+                                  {eventLabel(invoice.auditEvents[0].type)} ·{" "}
+                                  {formatDate(
+                                    invoice.auditEvents[0].occurredAt,
+                                    true,
+                                  )}
+                                </p>
+                              ) : null}
+                            </div>
+                          </TableCell>
+                          <TableCell>
                             {label(
                               invoice.documentType || invoice.mimeType || "PDF",
                             )}
@@ -691,6 +766,21 @@ export function GeneratedInvoiceHistoryTable({
                           sent: numericInvoiceValue(invoice.sentCount),
                           downloaded: getInvoiceDownloads(invoice),
                         })}
+                        wide
+                      />
+                      <MobileValue
+                        label={t("generatedHistory.audit")}
+                        value={[
+                          sourceLabel(invoice.generationSource),
+                          actorLabel(invoice),
+                          localeLabel(invoice.locale),
+                          invoice.generationReason || null,
+                          invoice.auditEvents?.[0]
+                            ? `${eventLabel(invoice.auditEvents[0].type)} · ${formatDate(invoice.auditEvents[0].occurredAt, true)}`
+                            : null,
+                        ]
+                          .filter(Boolean)
+                          .join(" · ")}
                         wide
                       />
                     </dl>

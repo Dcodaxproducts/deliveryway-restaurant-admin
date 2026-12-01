@@ -202,6 +202,20 @@ export type InvoiceItem = {
   createdAt?: string;
 };
 
+export type GeneratedInvoiceAuditActor = {
+  id: string | null;
+  displayName: string | null;
+  email: string | null;
+};
+
+export type GeneratedInvoiceAuditEvent = {
+  id: string;
+  type:
+    "GENERATED" | "DOWNLOADED" | "EMAILED" | "CANCELLED" | "RECREATED" | string;
+  occurredAt: string;
+  actor: GeneratedInvoiceAuditActor;
+};
+
 export type GeneratedInvoice = {
   id: string;
   invoiceNumber: string;
@@ -224,6 +238,11 @@ export type GeneratedInvoice = {
   lastSentAt?: string | null;
   lastSentTo?: string | null;
   generatedAt?: string | null;
+  generationSource?: "AUTOMATIC" | "MANUAL";
+  generatedBy?: GeneratedInvoiceAuditActor | null;
+  generationReason?: string | null;
+  locale?: string | null;
+  auditEvents?: GeneratedInvoiceAuditEvent[];
   mimeType?: string | null;
   createdAt?: string;
   updatedAt?: string;
