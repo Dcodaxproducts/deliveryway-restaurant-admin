@@ -802,6 +802,7 @@ export function GeneratedInvoiceHistoryTable({
             previousLabel={t("generatedHistory.previous")}
             nextLabel={t("generatedHistory.next")}
             page={page}
+            totalPages={page + (hasMore && nextCursor ? 1 : 0)}
             hasNextPage={hasMore && Boolean(nextCursor)}
             isLoading={isLoading}
             isError={hasBillingError}
@@ -812,6 +813,13 @@ export function GeneratedInvoiceHistoryTable({
               nextCursor &&
               setCursorHistory((history) => [...history, nextCursor])
             }
+            onPageChange={(targetPage) => {
+              if (targetPage === page + 1 && nextCursor) {
+                setCursorHistory((history) => [...history, nextCursor]);
+              } else if (targetPage >= 1 && targetPage < page) {
+                setCursorHistory((history) => history.slice(0, targetPage));
+              }
+            }}
           />
         </div>
       ) : null}

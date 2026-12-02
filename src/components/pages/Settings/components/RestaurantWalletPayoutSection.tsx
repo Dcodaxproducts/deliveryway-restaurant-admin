@@ -620,6 +620,7 @@ export function RestaurantWalletPayoutSection({
                 previousLabel={t("requests.previous")}
                 nextLabel={t("requests.next")}
                 page={payoutPage}
+                totalPages={Math.max(1, payoutRequestsQuery.data?.meta.totalPages ?? 1)}
                 hasNextPage={
                   payoutPage < (payoutRequestsQuery.data?.meta.totalPages ?? 1)
                 }
@@ -632,6 +633,7 @@ export function RestaurantWalletPayoutSection({
                   setPayoutPage((page) => Math.max(1, page - 1))
                 }
                 onNext={() => setPayoutPage((page) => page + 1)}
+                onPageChange={setPayoutPage}
               />
             </div>
           </div>

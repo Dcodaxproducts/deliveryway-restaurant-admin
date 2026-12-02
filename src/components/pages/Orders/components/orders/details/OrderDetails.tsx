@@ -22,6 +22,8 @@ import {
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 
+import { getCanonicalDealTotal } from "@/components/pages/Orders/components/orders/details/order-deal-total";
+import { SafeOrderImage } from "@/components/pages/Orders/components/orders/details/safe-order-image";
 import {
   formatDeliveryAddress,
   formatPaymentMethod,
@@ -103,6 +105,7 @@ type OrderItem = {
   quantity?: number | null;
   unitPrice?: number | null;
   lineTotal?: number | null;
+  dealTotal?: number | null;
   note?: string | null;
   snapshotModifiers?: Array<{
     name?: string | null;
@@ -450,30 +453,29 @@ const OrderDetailsMain = ({ order }: { order: OrderDetails }) => {
               key={`${includedItem.id || itemIndex}`}
               className="flex items-center gap-2 rounded-lg bg-white p-2 shadow-sm ring-1 ring-gray-100"
             >
-              {itemImage ? (
-                <Image
-                  src={itemImage}
-                  alt={getIncludedDealItemName(includedItem, t("itemFallback"))}
-                  width={44}
-                  height={44}
-                  className="size-11 shrink-0 rounded-lg object-cover"
-                  unoptimized
-                />
-              ) : null}
+              <SafeOrderImage
+                src={itemImage}
+                alt={getIncludedDealItemName(includedItem, t("itemFallback"))}
+                width={44}
+                height={44}
+                className="size-11 shrink-0 rounded-lg object-cover"
+              />
               <div className="min-w-0 flex-1">
                 <p className="truncate text-xs font-semibold text-gray-800">
                   {quantity}<LocalizedText messageKey="message003" />{" "}
                   {getIncludedDealItemName(includedItem, t("itemFallback"))}
                 </p>
                 {modifiers.length ? (
-                  <p className="mt-0.5 truncate text-[11px] text-gray-500">
-                    {modifiers
-                      .map(
-                        (modifier) =>
-                          `${modifier.name} x${modifier.quantity ?? 1}`,
-                      )
-                      .join(", ")}
-                  </p>
+                  <ul className="mt-1 space-y-0.5 text-[11px] text-gray-500">
+                    {modifiers.map((modifier, modifierIndex) => (
+                      <li key={`${modifier.name || "modifier"}-${modifierIndex}`}>
+                        {modifier.name || t("itemFallback")} ×{modifier.quantity ?? 1}
+                        {getAmountNumber(modifier.unitPrice) > 0
+                          ? ` · +${formatMoney(modifier.unitPrice, primaryCurrency)}`
+                          : ""}
+                      </li>
+                    ))}
+                  </ul>
                 ) : null}
               </div>
             </div>
@@ -511,16 +513,13 @@ const OrderDetailsMain = ({ order }: { order: OrderDetails }) => {
         className="rounded-2xl border border-primary/15 bg-white p-3 shadow-sm"
       >
         <div className="flex items-center gap-4">
-          {resolvedImageUrl ? (
-            <Image
-              src={resolvedImageUrl}
-              alt={title}
-              width={76}
-              height={76}
-              className="size-[76px] shrink-0 rounded-[12px] object-cover"
-              unoptimized
-            />
-          ) : null}
+          <SafeOrderImage
+            src={resolvedImageUrl}
+            alt={title}
+            width={76}
+            height={76}
+            className="size-[76px] shrink-0 rounded-[12px] object-cover"
+          />
           <div className="min-w-0 flex-1 space-y-2">
             <div className="flex flex-wrap items-center gap-2">
               <span className="rounded-full bg-primary/10 px-2.5 py-1 text-xs font-semibold uppercase tracking-[0.08em] text-primary">
@@ -682,17 +681,7 @@ const OrderDetailsMain = ({ order }: { order: OrderDetails }) => {
                     keyValue: "inferred-deal",
                     title: couponTitle || "Deal",
                     code: couponCode,
-                    total:
-                      order.subtotal ??
-                      items.reduce((total, item) => {
-                        const fallbackTotal =
-                          getAmountNumber(item.unitPrice) *
-                          getAmountNumber(item.quantity);
-                        return (
-                          total +
-                          getAmountNumber(item.lineTotal ?? fallbackTotal)
-                        );
-                      }, 0),
+                    total: order.subtotal,
                     quantity: order.itemCount ?? items.length,
                     includedItems: items,
                   })
@@ -701,19 +690,7 @@ const OrderDetailsMain = ({ order }: { order: OrderDetails }) => {
                       const includedItems = item.items?.length
                         ? item.items
                         : item.includedItems || [];
-                      const dealTotal =
-                        item.lineTotal ??
-                        includedItems.reduce((total, includedItem) => {
-                          const fallbackTotal =
-                            getAmountNumber(includedItem.unitPrice) *
-                            getAmountNumber(includedItem.quantity);
-                          return (
-                            total +
-                            getAmountNumber(
-                              includedItem.lineTotal ?? fallbackTotal,
-                            )
-                          );
-                        }, 0);
+                      const dealTotal = getCanonicalDealTotal(item);
 
                       return renderDealCard({
                         keyValue: `deal-${item.dealId || item.packageId || item.id || index}`,
