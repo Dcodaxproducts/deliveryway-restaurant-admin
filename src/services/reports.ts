@@ -132,6 +132,7 @@ export type AdminInvoiceDetailsParams = BaseReportParams & {
 export type GeneratedInvoiceKind = "ORDER" | "SUBSCRIPTION" | "WEEKLY_PAYOUT";
 export type GeneratedInvoicePdfParams = BaseReportParams & {
   kind?: GeneratedInvoiceKind | string;
+  locale?: "en" | "de";
 };
 
 export type GeneratedInvoiceStatus =

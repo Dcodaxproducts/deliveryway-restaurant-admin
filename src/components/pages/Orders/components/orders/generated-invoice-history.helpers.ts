@@ -108,12 +108,17 @@ export const buildGeneratedInvoiceActionParams = ({
   invoice,
   restaurantId,
   branchId,
+  locale,
 }: {
   invoice: GeneratedInvoice;
   restaurantId?: string | null;
   branchId?: string | null;
+  locale: string;
 }) => ({
   restaurantId: invoice.restaurantId || restaurantId || undefined,
   branchId: invoice.branchId || branchId || undefined,
   kind: invoice.kind || undefined,
+  locale: locale.toLowerCase().startsWith("de")
+    ? ("de" as const)
+    : ("en" as const),
 });

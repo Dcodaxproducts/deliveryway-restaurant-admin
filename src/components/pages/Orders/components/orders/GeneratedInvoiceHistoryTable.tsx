@@ -254,6 +254,7 @@ export function GeneratedInvoiceHistoryTable({
       invoice,
       restaurantId: restaurantId || user?.restaurantId,
       branchId: scopedBranchId || (isBranchAdmin ? branchId : null),
+      locale,
     });
   const handleDownload = async (invoice: GeneratedInvoice) => {
     setDownloadingInvoiceId(invoice.id);

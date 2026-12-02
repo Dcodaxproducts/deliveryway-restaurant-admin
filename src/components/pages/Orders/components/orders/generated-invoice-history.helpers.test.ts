@@ -90,10 +90,7 @@ describe("generated invoice history helpers", () => {
       },
     });
     expect(requests).toHaveLength(1);
-    expect(requests[0].kinds).toEqual([
-      "SUBSCRIPTION",
-      "WEEKLY_PAYOUT",
-    ]);
+    expect(requests[0].kinds).toEqual(["SUBSCRIPTION", "WEEKLY_PAYOUT"]);
     expect(
       requests.every((request) => request.limit === BILLING_INVOICE_PAGE_LIMIT),
     ).toBe(true);
@@ -134,12 +131,21 @@ describe("generated invoice history helpers", () => {
         }),
         restaurantId: "session-restaurant",
         branchId: "session-branch",
+        locale: "de-DE",
       }),
     ).toEqual({
       restaurantId: "invoice-restaurant",
       branchId: "invoice-branch",
       kind: "SUBSCRIPTION",
+      locale: "de",
     });
+
+    expect(
+      buildGeneratedInvoiceActionParams({
+        invoice: invoice(),
+        locale: "en",
+      }).locale,
+    ).toBe("en");
   });
 
   it("keeps only current subscription and weekly payout kinds", () => {
