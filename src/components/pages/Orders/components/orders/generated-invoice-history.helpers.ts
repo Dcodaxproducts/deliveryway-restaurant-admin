@@ -5,7 +5,7 @@ import type {
 
 export const BILLING_INVOICE_KINDS = ["SUBSCRIPTION", "WEEKLY_PAYOUT"] as const;
 export type BillingInvoiceKind = (typeof BILLING_INVOICE_KINDS)[number];
-export const BILLING_INVOICE_PAGE_LIMIT = 50;
+export const BILLING_INVOICE_PAGE_LIMIT = 15;
 
 export const hasBillingInvoiceQueryError = (
   queries: ReadonlyArray<{ isError: boolean }>,

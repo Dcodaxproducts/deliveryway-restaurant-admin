@@ -7,7 +7,7 @@ import { GeneratedInvoiceHistoryTable } from "./GeneratedInvoiceHistoryTable";
 
 const invalidateQueries = vi.fn();
 let lastQueryKeys: unknown[][] = [];
-const invoices = Array.from({ length: 50 }, (_, index) => ({
+const invoices = Array.from({ length: 15 }, (_, index) => ({
   id: `invoice-${index + 1}`,
   invoiceNumber: `INV-${index + 1}`,
   kind: "WEEKLY_PAYOUT",
@@ -42,7 +42,7 @@ vi.mock("next-intl", () => ({
   useTranslations:
     (namespace: string) => (key: string, values?: Record<string, unknown>) => {
       if (key === "generatedHistory.pageSummary")
-        return `Page ${values?.page} · ${values?.count} documents`;
+        return `Page ${values?.page} of ${values?.totalPages} · ${values?.total} documents`;
       if (key === "generatedHistory.previous") return "Previous";
       if (key === "generatedHistory.next") return "Next";
       if (key === "generatedHistory.fromDate") return "From date";
@@ -74,13 +74,19 @@ vi.mock("@tanstack/react-query", () => ({
   useQueries: ({ queries }: { queries: Array<{ queryKey: unknown[] }> }) => {
     lastQueryKeys = queries.map((query) => query.queryKey);
     return queries.map((query) => {
-      const cursor = query.queryKey[9];
+      const page = Number(query.queryKey[9]);
       return {
         data: {
-          data: cursor ? [invoices[0]] : invoices,
-          meta: cursor
-            ? { hasMore: false, nextCursor: null }
-            : { hasMore: true, nextCursor: "cursor-2" },
+          data: page === 3 ? invoices.slice(0, 14) : invoices,
+          meta: {
+            page,
+            total: 44,
+            totalPages: 3,
+            hasMore: page < 3,
+            hasNextPage: page < 3,
+            hasPreviousPage: page > 1,
+            limit: 15,
+          },
         },
         isLoading: false,
         isFetching: false,
@@ -114,7 +120,7 @@ describe("GeneratedInvoiceHistoryTable pagination", () => {
     });
   });
 
-  it("renders a full page, sends one bounded cursor request, resets filters, and invalidates cache after an action", async () => {
+  it("renders 15/15/14 pages for 44 documents, resets filters, and invalidates cache after an action", async () => {
     render(
       <GeneratedInvoiceHistoryTable
         mode="billing"
@@ -123,7 +129,7 @@ describe("GeneratedInvoiceHistoryTable pagination", () => {
     );
 
     expect(
-      screen.getByRole("navigation", { name: "Page 1 · 50 documents" }),
+      screen.getByRole("navigation", { name: "Page 1 of 3 · 44 documents" }),
     ).toBeTruthy();
     expect(screen.getAllByText("Generation audit").length).toBeGreaterThan(0);
     expect(screen.getAllByText("Manual").length).toBeGreaterThan(0);
@@ -134,22 +140,30 @@ describe("GeneratedInvoiceHistoryTable pagination", () => {
     expect(screen.getAllByText(/Generated ·/).length).toBeGreaterThan(0);
     fireEvent.click(screen.getByRole("button", { name: "Next" }));
     await waitFor(() => {
-      expect(lastQueryKeys.every((key) => key[9] === "cursor-2")).toBe(true);
-      expect(lastQueryKeys.every((key) => key[10] === 50)).toBe(true);
+      expect(lastQueryKeys.every((key) => key[9] === 2)).toBe(true);
+      expect(lastQueryKeys.every((key) => key[10] === 15)).toBe(true);
     });
     expect(
-      screen.getByRole("navigation", { name: "Page 2 · 1 documents" }),
+      screen.getByRole("navigation", { name: "Page 2 of 3 · 44 documents" }),
+    ).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: "Next" }));
+    await waitFor(() => {
+      expect(lastQueryKeys.every((key) => key[9] === 3)).toBe(true);
+    });
+    expect(
+      screen.getByRole("navigation", { name: "Page 3 of 3 · 44 documents" }),
     ).toBeTruthy();
 
     fireEvent.change(screen.getByLabelText("From date"), {
       target: { value: "2026-11-01" },
     });
     await waitFor(() => {
-      expect(lastQueryKeys.every((key) => key[9] === undefined)).toBe(true);
+      expect(lastQueryKeys.every((key) => key[9] === 1)).toBe(true);
       expect(lastQueryKeys.every((key) => key[6] === "2026-11-01")).toBe(true);
     });
     expect(
-      screen.getByRole("navigation", { name: "Page 1 · 50 documents" }),
+      screen.getByRole("navigation", { name: "Page 1 of 3 · 44 documents" }),
     ).toBeTruthy();
 
     fireEvent.click(screen.getAllByRole("button", { name: "View invoice" })[0]);

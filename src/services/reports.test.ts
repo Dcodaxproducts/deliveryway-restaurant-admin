@@ -14,14 +14,17 @@ describe("reports service", () => {
 
   it("serializes generated invoice kinds as the API DTO comma-separated contract", async () => {
     mockedGet.mockResolvedValue({
-      data: { data: [], meta: { hasMore: false, nextCursor: null, limit: 50 } },
+      data: {
+        data: [],
+        meta: { page: 2, total: 44, totalPages: 3, hasMore: true, limit: 15 },
+      },
     });
 
     await getGeneratedInvoices({
       restaurantId: "restaurant-1",
       kinds: ["SUBSCRIPTION", "WEEKLY_PAYOUT"],
-      cursor: "invoice-1",
-      limit: 50,
+      page: 2,
+      limit: 15,
     });
 
     expect(mockedGet).toHaveBeenCalledWith(
@@ -30,8 +33,8 @@ describe("reports service", () => {
         params: {
           restaurantId: "restaurant-1",
           kinds: "SUBSCRIPTION,WEEKLY_PAYOUT",
-          cursor: "invoice-1",
-          limit: 50,
+          page: 2,
+          limit: 15,
         },
       },
     );

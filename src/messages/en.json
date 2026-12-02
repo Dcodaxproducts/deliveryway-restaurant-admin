@@ -811,7 +811,7 @@
       "lastSentValue": "Last sent: {date} · {email}",
       "toDateHint": "Includes the entire selected calendar day in the restaurant time zone.",
       "boundedNotice": "Showing at most {limit} subscription invoices and {limit} payout invoices per filter. Narrow the dates to review older history.",
-      "pageSummary": "Page {page} · {count} documents",
+      "pageSummary": "Page {page} of {totalPages} · {total} documents",
       "previous": "Previous",
       "next": "Next"
     }

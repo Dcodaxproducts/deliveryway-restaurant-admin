@@ -76,11 +76,8 @@ export function GeneratedInvoiceHistoryTable({
   const queryClient = useQueryClient();
   const { user, branchId, isBranchAdmin } = useAuth();
   const [filters, setFilters] = useState(initialFilters);
-  const [cursorHistory, setCursorHistory] = useState<Array<string | undefined>>(
-    [undefined],
-  );
-  const currentCursor = cursorHistory.at(-1);
-  const resetPagination = () => setCursorHistory([undefined]);
+  const [page, setPage] = useState(1);
+  const resetPagination = () => setPage(1);
   const updateFilters = (
     update: (current: BillingInvoiceFilters) => BillingInvoiceFilters,
   ) => {
@@ -95,10 +92,10 @@ export function GeneratedInvoiceHistoryTable({
     filters,
     restaurantId: restaurantId || user?.restaurantId,
     branchId: scopedBranchId || (isBranchAdmin ? branchId : null),
-  }).map((params) => ({ ...params, cursor: currentCursor }));
+  }).map((params) => ({ ...params, page }));
 
   useEffect(() => {
-    setCursorHistory([undefined]);
+    setPage(1);
   }, [
     filters,
     restaurantId,
@@ -119,7 +116,7 @@ export function GeneratedInvoiceHistoryTable({
         params.fromDate,
         params.toDate,
         params.kinds,
-        params.cursor,
+        params.page,
         params.limit,
       ],
       queryFn: () => getGeneratedInvoices(params),
@@ -127,9 +124,9 @@ export function GeneratedInvoiceHistoryTable({
     })),
   });
   const billingMeta = billingQueries[0]?.data?.meta;
-  const nextCursor = billingMeta?.nextCursor ?? undefined;
-  const hasMore = Boolean(billingMeta?.hasMore);
-  const page = cursorHistory.length;
+  const total = billingMeta?.total ?? 0;
+  const totalPages = billingMeta?.totalPages ?? 0;
+  const hasMore = Boolean(billingMeta?.hasNextPage ?? billingMeta?.hasMore);
   const invoices =
     mode === "billing"
       ? mergeBillingInvoices(billingQueries.map((query) => query.data?.data))
@@ -148,9 +145,9 @@ export function GeneratedInvoiceHistoryTable({
       !hasBillingError &&
       invoices.length === 0
     ) {
-      setCursorHistory((history) => history.slice(0, -1));
+      setPage(Math.max(1, totalPages));
     }
-  }, [hasBillingError, invoices.length, isLoading, mode, page]);
+  }, [hasBillingError, invoices.length, isLoading, mode, page, totalPages]);
   const retryBillingQueries = () => {
     void Promise.all(billingQueries.map((query) => query.refetch()));
   };
@@ -797,29 +794,23 @@ export function GeneratedInvoiceHistoryTable({
           <DataPagination
             summary={t("generatedHistory.pageSummary", {
               page,
-              count: invoices.length,
+              totalPages: Math.max(1, totalPages),
+              total,
             })}
             previousLabel={t("generatedHistory.previous")}
             nextLabel={t("generatedHistory.next")}
             page={page}
-            totalPages={page + (hasMore && nextCursor ? 1 : 0)}
-            hasNextPage={hasMore && Boolean(nextCursor)}
+            totalPages={Math.max(1, totalPages)}
+            hasNextPage={hasMore}
             isLoading={isLoading}
             isError={hasBillingError}
-            onPrevious={() =>
-              setCursorHistory((history) => history.slice(0, -1))
-            }
+            onPrevious={() => setPage((current) => Math.max(1, current - 1))}
             onNext={() =>
-              nextCursor &&
-              setCursorHistory((history) => [...history, nextCursor])
+              setPage((current) =>
+                Math.min(Math.max(1, totalPages), current + 1),
+              )
             }
-            onPageChange={(targetPage) => {
-              if (targetPage === page + 1 && nextCursor) {
-                setCursorHistory((history) => [...history, nextCursor]);
-              } else if (targetPage >= 1 && targetPage < page) {
-                setCursorHistory((history) => history.slice(0, targetPage));
-              }
-            }}
+            onPageChange={setPage}
           />
         </div>
       ) : null}

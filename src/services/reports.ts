@@ -152,7 +152,7 @@ export type GeneratedInvoicesParams = BaseReportParams & {
   orderId?: string;
   fromDate?: string;
   toDate?: string;
-  cursor?: string;
+  page?: number;
   limit?: number;
 };
 
@@ -260,8 +260,12 @@ export type GeneratedInvoicesResponse = {
   data: GeneratedInvoice[];
   message?: string;
   meta?: {
-    nextCursor?: string | null;
+    page?: number;
+    total?: number;
+    totalPages?: number;
     hasMore?: boolean;
+    hasNextPage?: boolean;
+    hasPreviousPage?: boolean;
     limit?: number;
   };
 };

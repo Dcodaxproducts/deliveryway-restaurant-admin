@@ -811,7 +811,7 @@
       "lastSentValue": "Zuletzt gesendet: {date} · {email}",
       "toDateHint": "Der gesamte ausgewählte Kalendertag in der Zeitzone des Restaurants ist eingeschlossen.",
       "boundedNotice": "Pro Filter werden höchstens {limit} Abonnementrechnungen und {limit} Auszahlungsrechnungen angezeigt. Grenzen Sie den Zeitraum ein, um ältere Einträge zu prüfen.",
-      "pageSummary": "Seite {page} · {count} Dokumente",
+      "pageSummary": "Seite {page} von {totalPages} · {total} Dokumente",
       "previous": "Zurück",
       "next": "Weiter"
     }
