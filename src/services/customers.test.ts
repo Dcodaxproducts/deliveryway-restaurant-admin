@@ -47,4 +47,24 @@ describe("customer management API client", () => {
       },
     });
   });
+
+  it("restores filtered summary counts from response metadata", async () => {
+    const stats = {
+      totalCustomers: 324,
+      activeCustomers: 300,
+      inactiveCustomers: 24,
+      newCustomersLast30Days: 18,
+    };
+    vi.mocked(api.get).mockResolvedValueOnce({
+      data: {
+        data: [{ id: "customer-1" }],
+        meta: { page: 1, limit: 10, total: 324, totalPages: 33, stats },
+      },
+    });
+
+    const result = await getCustomersList({ restaurantId: "restaurant-1" });
+
+    expect(result.data).toEqual([{ id: "customer-1" }]);
+    expect(result.stats).toEqual(stats);
+  });
 });

@@ -30,10 +30,16 @@ export const createCustomer = async (payload: CreateCustomerValues) => {
  * search, sortOrder, withDeleted, includeInactive, restaurantId
  */
 export const getCustomersList = async (params?: CustomerListParams) => {
-  const { data } = await api.get("/admin/users/customers", {
+  const { data: response } = await api.get("/admin/users/customers", {
     params: buildCustomerListParams(params),
   });
-  return data;
+
+  const meta = response?.meta;
+
+  return {
+    ...response,
+    stats: response?.stats ?? meta?.stats,
+  };
 };
 
 /**
