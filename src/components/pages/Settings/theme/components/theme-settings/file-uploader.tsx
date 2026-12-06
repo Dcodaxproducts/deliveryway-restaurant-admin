@@ -1,11 +1,16 @@
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
-import type { FieldPath, UseFormRegister, UseFormSetValue } from "react-hook-form";
+import type {
+  FieldPath,
+  UseFormRegister,
+  UseFormSetValue,
+} from "react-hook-form";
 import { Image as ImageIcon, Upload, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { useFileUpload } from "@/hooks/useFileUpload";
 import type { BrandingFormValues } from "@/validations/branding";
 
+import { clearAssetUpload, finalizeAssetUpload } from "./file-uploader-state";
 import {
   BRANDING_ERROR_COMPACT_CLASS,
   BRANDING_LABEL_COMPACT_CLASS,
@@ -24,6 +29,8 @@ type FileUploaderProps = {
   register: UseFormRegister<BrandingFormValues>;
   setValue: UseFormSetValue<BrandingFormValues>;
   error?: string;
+  restaurantId?: string;
+  restaurantFavicon?: boolean;
 };
 
 const helperClassName = "max-w-[368px] text-sm text-gray";
@@ -40,6 +47,8 @@ export default function FileUploader({
   register,
   setValue,
   error,
+  restaurantId,
+  restaurantFavicon = false,
 }: FileUploaderProps) {
   const t = useTranslations("settings.assets");
   const { uploadFile, uploading } = useFileUpload();
@@ -96,21 +105,17 @@ export default function FileUploader({
       setLocalPreviewUrl(objectUrl);
     }
 
-    const result = await uploadFile(event);
+    const result = await uploadFile(event, {
+      restaurantId,
+      restaurantFavicon,
+    });
     event.target.value = "";
 
-    if (!result?.fileUrl) {
-      revokeLocalPreview();
-      return;
-    }
-
-    updateAssetFields(result.fileUrl);
-    revokeLocalPreview();
+    finalizeAssetUpload(result?.fileUrl, updateAssetFields, revokeLocalPreview);
   };
 
   const handleClear = () => {
-    revokeLocalPreview();
-    updateAssetFields("");
+    clearAssetUpload(updateAssetFields, revokeLocalPreview);
 
     if (fileInputRef.current) {
       fileInputRef.current.value = "";
@@ -174,7 +179,9 @@ export default function FileUploader({
               {t("clear")}
             </button>
           </div>
-          {error ? <p className={BRANDING_ERROR_COMPACT_CLASS}>{error}</p> : null}
+          {error ? (
+            <p className={BRANDING_ERROR_COMPACT_CLASS}>{error}</p>
+          ) : null}
         </div>
       </div>
     </div>

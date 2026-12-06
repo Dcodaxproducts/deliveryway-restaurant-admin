@@ -1,15 +1,17 @@
 "use client";
 
 import { Download, Eye, Loader2, Mail, Search } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { useQueries, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
 import EmptyState from "@/components/common/EmptyState";
 import TableSkeleton from "@/components/common/TableSkeleton";
+import { ReportSummaryError } from "@/components/pages/reports/components/report-summary-error";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { DataPagination } from "@/components/ui/data-pagination";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -41,6 +43,7 @@ import {
   getInvoiceDownloads,
   getInvoiceLinkedRecord,
   getInvoiceSnapshotName,
+  hasBillingInvoiceQueryError,
   mergeBillingInvoices,
   numericInvoiceValue,
   type BillingInvoiceFilters,
@@ -73,6 +76,17 @@ export function GeneratedInvoiceHistoryTable({
   const queryClient = useQueryClient();
   const { user, branchId, isBranchAdmin } = useAuth();
   const [filters, setFilters] = useState(initialFilters);
+  const [cursorHistory, setCursorHistory] = useState<Array<string | undefined>>([
+    undefined,
+  ]);
+  const currentCursor = cursorHistory.at(-1);
+  const resetPagination = () => setCursorHistory([undefined]);
+  const updateFilters = (
+    update: (current: BillingInvoiceFilters) => BillingInvoiceFilters,
+  ) => {
+    resetPagination();
+    setFilters(update);
+  };
   const [downloadingInvoiceId, setDownloadingInvoiceId] = useState<
     string | null
   >(null);
@@ -81,7 +95,11 @@ export function GeneratedInvoiceHistoryTable({
     filters,
     restaurantId: restaurantId || user?.restaurantId,
     branchId: scopedBranchId || (isBranchAdmin ? branchId : null),
-  });
+  }).map((params) => ({ ...params, cursor: currentCursor }));
+
+  useEffect(() => {
+    setCursorHistory([undefined]);
+  }, [filters, restaurantId, scopedBranchId, user?.restaurantId, branchId, isBranchAdmin]);
   const billingQueries = useQueries({
     queries: requestParams.map((params) => ({
       queryKey: [
@@ -93,12 +111,18 @@ export function GeneratedInvoiceHistoryTable({
         params.status,
         params.fromDate,
         params.toDate,
+        params.kinds,
+        params.cursor,
         params.limit,
       ],
       queryFn: () => getGeneratedInvoices(params),
       enabled: mode === "billing" && Boolean(params.restaurantId),
     })),
   });
+  const billingMeta = billingQueries[0]?.data?.meta;
+  const nextCursor = billingMeta?.nextCursor ?? undefined;
+  const hasMore = Boolean(billingMeta?.hasMore);
+  const page = cursorHistory.length;
   const invoices =
     mode === "billing"
       ? mergeBillingInvoices(billingQueries.map((query) => query.data?.data))
@@ -107,6 +131,22 @@ export function GeneratedInvoiceHistoryTable({
     mode === "billing"
       ? billingQueries.some((query) => query.isLoading || query.isFetching)
       : loading;
+  const hasBillingError =
+    mode === "billing" && hasBillingInvoiceQueryError(billingQueries);
+  useEffect(() => {
+    if (
+      mode === "billing" &&
+      page > 1 &&
+      !isLoading &&
+      !hasBillingError &&
+      invoices.length === 0
+    ) {
+      setCursorHistory((history) => history.slice(0, -1));
+    }
+  }, [hasBillingError, invoices.length, isLoading, mode, page]);
+  const retryBillingQueries = () => {
+    void Promise.all(billingQueries.map((query) => query.refetch()));
+  };
   const sendInvoiceEmailMutation = useSendOrderInvoiceEmail({
     success: t("invoiceEmailSent"),
     error: t("invoiceEmailFailed"),
@@ -336,7 +376,7 @@ export function GeneratedInvoiceHistoryTable({
               label={t("generatedHistory.kind")}
               value={filters.kind}
               onChange={(value) =>
-                setFilters((current) => ({
+                updateFilters((current) => ({
                   ...current,
                   kind: value as BillingInvoiceFilters["kind"],
                 }))
@@ -351,7 +391,7 @@ export function GeneratedInvoiceHistoryTable({
               label={t("generatedHistory.status")}
               value={filters.status}
               onChange={(value) =>
-                setFilters((current) => ({ ...current, status: value }))
+                updateFilters((current) => ({ ...current, status: value }))
               }
               options={[
                 "ALL",
@@ -376,7 +416,7 @@ export function GeneratedInvoiceHistoryTable({
               value={filters.fromDate}
               max={filters.toDate || undefined}
               onChange={(value) =>
-                setFilters((current) => ({ ...current, fromDate: value }))
+                updateFilters((current) => ({ ...current, fromDate: value }))
               }
             />
             <DateFilter
@@ -385,7 +425,7 @@ export function GeneratedInvoiceHistoryTable({
               value={filters.toDate}
               min={filters.fromDate || undefined}
               onChange={(value) =>
-                setFilters((current) => ({ ...current, toDate: value }))
+                updateFilters((current) => ({ ...current, toDate: value }))
               }
             />
           </div>
@@ -399,7 +439,10 @@ export function GeneratedInvoiceHistoryTable({
               type="button"
               variant="outline"
               className="min-h-11"
-              onClick={() => setFilters(initialFilters)}
+              onClick={() => {
+                resetPagination();
+                setFilters(initialFilters);
+              }}
             >
               {t("generatedHistory.clear")}
             </Button>
@@ -412,6 +455,12 @@ export function GeneratedInvoiceHistoryTable({
           <Loader2 className="size-5 animate-spin" />
           {t("generatedHistory.loading")}
         </div>
+      ) : hasBillingError ? (
+        <ReportSummaryError
+          message={t("generatedHistory.loadFailed")}
+          retryLabel={t("generatedHistory.retry")}
+          onRetry={retryBillingQueries}
+        />
       ) : !invoices.length ? (
         <EmptyState
           title={t(
@@ -653,6 +702,29 @@ export function GeneratedInvoiceHistoryTable({
           </div>
         </>
       )}
+      {mode === "billing" ? (
+        <div className="overflow-hidden rounded-2xl border border-[#E8E8E8] bg-white shadow-sm">
+          <DataPagination
+            summary={t("generatedHistory.pageSummary", {
+              page,
+              count: invoices.length,
+            })}
+            previousLabel={t("generatedHistory.previous")}
+            nextLabel={t("generatedHistory.next")}
+            page={page}
+            hasNextPage={hasMore && Boolean(nextCursor)}
+            isLoading={isLoading}
+            isError={hasBillingError}
+            onPrevious={() =>
+              setCursorHistory((history) => history.slice(0, -1))
+            }
+            onNext={() =>
+              nextCursor &&
+              setCursorHistory((history) => [...history, nextCursor])
+            }
+          />
+        </div>
+      ) : null}
     </div>
   );
 }

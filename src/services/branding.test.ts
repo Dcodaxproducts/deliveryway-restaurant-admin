@@ -148,6 +148,27 @@ describe("branding service", () => {
     });
   });
 
+  it("canonicalizes legacy favicon readback before the form renders", async () => {
+    mockedHttpClient.get.mockResolvedValueOnce({
+      data: {
+        name: "Legacy Favicon Restaurant",
+        branding: {
+          assets: {
+            faviconUrl: "",
+            logos: { faviconUrl: "https://cdn.example.com/legacy.ico" },
+          },
+        },
+      },
+    });
+
+    const result = await getBrandingSettings("restaurant-legacy");
+
+    expect(result.restaurant.branding.assets).toMatchObject({
+      faviconUrl: "https://cdn.example.com/legacy.ico",
+      logos: { faviconUrl: "https://cdn.example.com/legacy.ico" },
+    });
+  });
+
   describe("saveBrandingSettings", () => {
     it("missing restaurantId returns normalized payload and does not call PATCH", async () => {
       const result = await saveBrandingSettings(
@@ -213,8 +234,8 @@ describe("branding service", () => {
             bio: "Patch bio",
             supportContact: {
               email: "support@patch.example.com",
-              phone: "+10000000000",
-              whatsapp: "+19999999999",
+              phone: "+493012345678",
+              whatsapp: "+493099999999",
               address: "Hidden address",
             },
             socialMedia: {
@@ -253,8 +274,8 @@ describe("branding service", () => {
         bio: "Patch bio",
         supportContact: {
           email: "support@patch.example.com",
-          phone: "+10000000000",
-          whatsapp: "+19999999999",
+          phone: "+493012345678",
+          whatsapp: "+493099999999",
         },
         socialMedia: {
           website: "https://patch.example.com",
@@ -268,6 +289,9 @@ describe("branding service", () => {
           checkout: expect.any(Object),
           assets: expect.objectContaining({
             faviconUrl: "https://cdn.example.com/favicon.webp",
+            logos: expect.objectContaining({
+              faviconUrl: "https://cdn.example.com/favicon.webp",
+            }),
           }),
           logo: expect.any(Object),
         },
@@ -303,9 +327,9 @@ describe("branding service", () => {
           settings: { printing: { enabled: true } },
           supportContact: {
             email: "support@real.example.com",
-            phone: "+10000000000",
-            whatsapp: "+19999999999",
-            address: "123 Real Street",
+            phone: "+493012345678",
+            whatsapp: "+493099999999",
+            address: "Musterstraße 123",
           },
           socialMedia: {
             website: "https://real.example.com",
@@ -350,8 +374,8 @@ describe("branding service", () => {
         bio: "Real profile bio",
         supportContact: {
           email: "support@real.example.com",
-          phone: "+10000000000",
-          whatsapp: "+19999999999",
+          phone: "+493012345678",
+          whatsapp: "+493099999999",
         },
         socialMedia: {
           website: "https://real.example.com",

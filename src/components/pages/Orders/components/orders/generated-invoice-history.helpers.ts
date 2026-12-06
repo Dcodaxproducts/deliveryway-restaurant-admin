@@ -6,6 +6,10 @@ import type {
 export const BILLING_INVOICE_KINDS = ["SUBSCRIPTION", "WEEKLY_PAYOUT"] as const;
 export type BillingInvoiceKind = (typeof BILLING_INVOICE_KINDS)[number];
 export const BILLING_INVOICE_PAGE_LIMIT = 50;
+
+export const hasBillingInvoiceQueryError = (
+  queries: ReadonlyArray<{ isError: boolean }>,
+) => queries.some((query) => query.isError);
 export type BillingInvoiceFilters = {
   kind: "ALL" | BillingInvoiceKind;
   status: string;
@@ -38,9 +42,11 @@ export const buildBillingInvoiceRequests = (scope: {
   branchId?: string | null;
 }): GeneratedInvoicesParams[] => {
   const base = buildBillingInvoiceParams(scope);
-  const kinds =
-    scope.filters.kind === "ALL" ? BILLING_INVOICE_KINDS : [scope.filters.kind];
-  return kinds.map((kind) => ({ ...base, kind }));
+  if (scope.filters.kind === "ALL") {
+    return [{ ...base, kinds: [...BILLING_INVOICE_KINDS] }];
+  }
+
+  return [{ ...base, kind: scope.filters.kind }];
 };
 
 export const isRestaurantBillingInvoice = (invoice: GeneratedInvoice) =>

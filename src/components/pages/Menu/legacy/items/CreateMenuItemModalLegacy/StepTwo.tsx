@@ -1,5 +1,7 @@
 "use client";
 
+
+import { LocalizedText } from "@/components/common/LocalizedText";
 import { forwardRef, useImperativeHandle, useMemo, useState } from "react";
 import { z } from "zod";
 import { parseSchema } from "@/lib/zod-errors";
@@ -878,7 +880,7 @@ const StepTwo = forwardRef(({ form, setForm }: any, ref: any) => {
 
             <p className="text-xs leading-5 text-gray-400">
               {t("allergenCodesHelp")}{" "}
-              <span className="font-medium">allergenCodes</span>.
+              <span className="font-medium"><LocalizedText messageKey="message034" /></span>.
             </p>
           </div>
 
@@ -913,7 +915,7 @@ const StepTwo = forwardRef(({ form, setForm }: any, ref: any) => {
 
             <p className="text-xs leading-5 text-gray-400">
               {t("additiveCodesHelpPrefix")}{" "}
-              <span className="font-medium">allergenCodes</span> payload with
+              <span className="font-medium"><LocalizedText messageKey="message034" /></span> <LocalizedText messageKey="message271" />
               {t("additiveCodesHelpSuffix")}
             </p>
           </div>
@@ -1013,7 +1015,7 @@ const StepTwo = forwardRef(({ form, setForm }: any, ref: any) => {
             value={form.allergenPdfUrl || ""}
             onChange={(e) => update("allergenPdfUrl", e.target.value)}
             onBlur={(e) => validateField("allergenPdfUrl", e.target.value)}
-            placeholder="https://example.com/allergen-info.pdf"
+            placeholder="https://www.beispielrestaurant.de/allergeninformationen.pdf"
             className="h-[44px] rounded-[12px] border-gray-300 focus:border-gray-400"
           />
 

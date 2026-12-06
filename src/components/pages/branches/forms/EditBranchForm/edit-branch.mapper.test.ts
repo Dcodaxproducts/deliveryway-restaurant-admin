@@ -24,7 +24,7 @@ const validPostalDeliveryConfig = {
   zoneBands: [],
   postalCodeRules: [
     {
-      postalCode: "54000",
+      postalCode: "10115",
       deliveryFee: 250,
       minOrderAmount: 1000,
       freeDeliveryThreshold: 3000,
@@ -52,7 +52,7 @@ describe("edit branch delivery and settings mapper", () => {
 
     expect(deliveryConfig.postalCodeRules).toEqual([
       {
-        postalCode: "54000",
+        postalCode: "10115",
         deliveryFee: 250,
         minOrderAmount: 1000,
         freeDeliveryThreshold: 3000,
@@ -67,7 +67,7 @@ describe("edit branch delivery and settings mapper", () => {
         validPostalDeliveryConfig.postalCodeRules[0],
         {
           ...validPostalDeliveryConfig.postalCodeRules[0],
-          postalCode: " 54000 ",
+          postalCode: " 10115 ",
         },
       ],
     });
@@ -82,7 +82,7 @@ describe("edit branch delivery and settings mapper", () => {
       ...validPostalDeliveryConfig,
       postalCodeRules: [
         {
-          postalCode: "54000",
+          postalCode: "10115",
           deliveryFee: 0,
           minOrderAmount: -1,
           freeDeliveryThreshold: 0,
@@ -138,10 +138,10 @@ describe("edit branch delivery and settings mapper", () => {
         name: "Blue Area",
         isMain: false,
         address: {
-          street: "Main",
-          city: "Lahore",
-          state: "Punjab",
-          country: "PK",
+          street: "Musterstraße",
+          city: "Berlin",
+          state: "Berlin",
+          country: "DE",
         },
       },
       settings,
@@ -159,7 +159,7 @@ describe("edit branch delivery and settings mapper", () => {
       deliveryConfig: {
         postalCodeRules: [
           {
-            postalCode: "54000",
+            postalCode: "10115",
             deliveryFee: 250,
             minOrderAmount: 1000,
             freeDeliveryThreshold: 3000,
@@ -315,7 +315,7 @@ describe("edit branch delivery and settings mapper", () => {
         email: "branch@yopmail.com",
         profile: {
           firstName: "Wajih ul",
-          lastName: "Hassan",
+          lastName: "Müller",
           phone: "12345678",
         },
       },
@@ -324,7 +324,7 @@ describe("edit branch delivery and settings mapper", () => {
           mode: "POSTAL_CODE",
           postalCodeRules: [
             {
-              postalCode: "54000",
+              postalCode: "10115",
               deliveryFee: 250,
             },
           ],
@@ -342,7 +342,7 @@ describe("edit branch delivery and settings mapper", () => {
     });
     expect(hydrated.settings?.deliveryConfig?.postalCodeRules).toEqual([
       {
-        postalCode: "54000",
+        postalCode: "10115",
         deliveryFee: 250,
         minOrderAmount: 0,
         freeDeliveryThreshold: 0,
@@ -352,7 +352,7 @@ describe("edit branch delivery and settings mapper", () => {
       email: "branch@yopmail.com",
       password: "",
       firstName: "Wajih ul",
-      lastName: "Hassan",
+      lastName: "Müller",
       phone: "12345678",
     });
   });
@@ -450,7 +450,7 @@ describe("edit branch delivery and settings mapper", () => {
           email: "branch@yopmail.com",
           password: "",
           firstName: "Wajih ul",
-          lastName: "Hassan",
+          lastName: "Müller",
           phone: "12345678",
         },
       },
@@ -460,7 +460,7 @@ describe("edit branch delivery and settings mapper", () => {
     expect(payload.branchAdmin).toEqual({
       email: "branch@yopmail.com",
       firstName: "Wajih ul",
-      lastName: "Hassan",
+      lastName: "Müller",
       phone: "12345678",
     });
   });
@@ -489,20 +489,20 @@ describe("edit branch delivery and settings mapper", () => {
       {
         restaurantId: "restaurant-1",
         name: "Blue Area",
-        street: "Main Road",
+        street: "Musterstraße",
         shopNumber: "Shop 42",
-        postalCode: "54000",
-        city: "Lahore",
-        area: "DHA",
-        state: "Punjab",
-        country: "Pakistan",
+        postalCode: "10115",
+        city: "Berlin",
+        area: "Mitte",
+        state: "Berlin",
+        country: "Germany",
         lat: "31.5204",
         lng: "74.3587",
         logoUrl: "https://cdn.example.com/logo.png",
         coverImage: "https://cdn.example.com/cover.png",
         description: "Branch description",
         address: {
-          street: "Old nested street",
+          street: "Alte Musterstraße",
           postalCode: "00000",
           lat: "0",
           lng: "0",
@@ -512,13 +512,13 @@ describe("edit branch delivery and settings mapper", () => {
     );
 
     expect(payload).toMatchObject({
-      street: "Main Road",
+      street: "Musterstraße",
       shopNumber: "Shop 42",
-      postalCode: "54000",
-      city: "Lahore",
-      area: "DHA",
-      state: "Punjab",
-      country: "Pakistan",
+      postalCode: "10115",
+      city: "Berlin",
+      area: "Mitte",
+      state: "Berlin",
+      country: "Germany",
       lat: "31.5204",
       lng: "74.3587",
       logoUrl: "https://cdn.example.com/logo.png",
@@ -536,7 +536,7 @@ describe("edit branch delivery and settings mapper", () => {
           email: " branch@yopmail.com ",
           password: " new-password ",
           firstName: " Wajih ul ",
-          lastName: " Hassan ",
+          lastName: " Müller ",
           phone: " 12345678 ",
         },
       },
@@ -547,7 +547,7 @@ describe("edit branch delivery and settings mapper", () => {
       email: "branch@yopmail.com",
       password: "new-password",
       firstName: "Wajih ul",
-      lastName: "Hassan",
+      lastName: "Müller",
       phone: "12345678",
     });
   });
@@ -608,7 +608,7 @@ describe("edit branch delivery and settings mapper", () => {
         branchAdmin: {
           email: "branch@yopmail.com",
           firstName: "Wajih",
-          lastName: "Hassan",
+          lastName: "Müller",
           phone: "12345678",
         },
       },
@@ -618,7 +618,7 @@ describe("edit branch delivery and settings mapper", () => {
     expect(payload.branchAdmin).toEqual({
       email: "branch@yopmail.com",
       firstName: "Wajih",
-      lastName: "Hassan",
+      lastName: "Müller",
       phone: "12345678",
     });
     expect(payload.settings).toBe(settings);
@@ -630,9 +630,9 @@ describe("edit branch delivery and settings mapper", () => {
       branchAdmin: {
         email: "admin@example.com",
         profile: {
-          firstName: "Ali",
-          lastName: "Khan",
-          phone: "+923001234567",
+          firstName: "Max",
+          lastName: "Mustermann",
+          phone: "+493012345678",
         },
       } as unknown as BranchFormData["branchAdmin"],
     });
@@ -640,9 +640,9 @@ describe("edit branch delivery and settings mapper", () => {
     expect(hydrated.branchAdmin).toEqual({
       email: "admin@example.com",
       password: "",
-      firstName: "Ali",
-      lastName: "Khan",
-      phone: "+923001234567",
+      firstName: "Max",
+      lastName: "Mustermann",
+      phone: "+493012345678",
     });
   });
 

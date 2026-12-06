@@ -11,7 +11,7 @@ const validValues: GiftCardFormValues = {
   restaurantId: "restaurant-1",
   branchId: "branch-1",
   code: "gift-abcd1234",
-  title: "Rs 1000 Gift Card",
+  title: "100 EUR Gift Card",
   description: "Wallet gift card",
   imageUrl: "",
   thumbnailUrl: "",

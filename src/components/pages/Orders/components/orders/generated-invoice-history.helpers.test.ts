@@ -10,9 +10,19 @@ import {
   getInvoiceDownloads,
   getInvoiceLinkedRecord,
   getInvoiceSnapshotName,
+  hasBillingInvoiceQueryError,
   mergeBillingInvoices,
   isRestaurantBillingInvoice,
 } from "./generated-invoice-history.helpers";
+
+it("treats either failed billing request as an error instead of an empty history", () => {
+  expect(
+    hasBillingInvoiceQueryError([{ isError: false }, { isError: true }]),
+  ).toBe(true);
+  expect(
+    hasBillingInvoiceQueryError([{ isError: false }, { isError: false }]),
+  ).toBe(false);
+});
 
 const invoice = (
   overrides: Partial<GeneratedInvoice> = {},
@@ -68,7 +78,7 @@ describe("generated invoice history helpers", () => {
     });
   });
 
-  it("uses bounded parallel kind requests and merges them deterministically", () => {
+  it("uses one bounded multi-kind request and merges results deterministically", () => {
     const requests = buildBillingInvoiceRequests({
       restaurantId: "restaurant-1",
       branchId: "branch-1",
@@ -79,7 +89,8 @@ describe("generated invoice history helpers", () => {
         toDate: "2026-11-20",
       },
     });
-    expect(requests.map((request) => request.kind)).toEqual([
+    expect(requests).toHaveLength(1);
+    expect(requests[0].kinds).toEqual([
       "SUBSCRIPTION",
       "WEEKLY_PAYOUT",
     ]);

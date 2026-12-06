@@ -35,47 +35,43 @@ describe("order details utils", () => {
   it("formats the structured delivery address in customer-entered order", () => {
     expect(
       formatDeliveryAddress({
-        street: "Ghauri Town Phase 5",
-        area: "Ghauri Town Phase 5",
-        postalCode: "46330",
-        city: "Zone IV",
-        state: "Islamabad Capital Territory",
-        country: "Pakistan",
+        street: "Musterstraße",
+        area: "Mitte",
+        postalCode: "10115",
+        city: "Berlin",
+        state: "Berlin",
+        country: "Deutschland",
       })
-    ).toBe(
-      "Ghauri Town Phase 5, 46330 Zone IV\nIslamabad Capital Territory, Pakistan"
-    );
+    ).toBe("Musterstraße, 10115 Berlin\nMitte, Deutschland");
   });
 
   it("places house number between street and postal code", () => {
     expect(
       formatDeliveryAddress({
-        street: "Ghauri Town",
-        houseNumber: "House 12",
-        postalCode: "46330",
-        city: "Islamabad",
-        state: "Islamabad",
-        country: "Pakistan",
+        street: "Musterstraße",
+        houseNumber: "12",
+        postalCode: "10115",
+        city: "Berlin",
+        state: "Berlin",
+        country: "Deutschland",
       })
-    ).toBe(
-      "Ghauri Town House 12, 46330 Islamabad\nPakistan"
-    );
+    ).toBe("Musterstraße 12, 10115 Berlin\nDeutschland");
   });
 
   it("orders structured address as street, shop number, postal code, city, then remaining parts", () => {
     expect(
       formatDeliveryAddress({
-        address: "Near main gate",
-        street: "Main Boulevard",
-        shopNumber: "Shop 7",
-        postalCode: "54000",
-        city: "Lahore",
-        area: "Gulberg",
-        state: "Punjab",
-        country: "Pakistan",
+        address: "Hintereingang",
+        street: "Musterstraße",
+        shopNumber: "7",
+        postalCode: "20095",
+        city: "Hamburg",
+        area: "Altstadt",
+        state: "Hamburg",
+        country: "Deutschland",
       })
     ).toBe(
-      "Main Boulevard Shop 7, 54000 Lahore\nGulberg, Punjab, Pakistan, Near main gate"
+      "Musterstraße 7, 20095 Hamburg\nAltstadt, Deutschland, Hintereingang",
     );
   });
 
@@ -95,14 +91,14 @@ describe("order details utils", () => {
   });
 
   it("uses legacy address text when present", () => {
-    expect(formatDeliveryAddress({ address: "Front desk, Mall Road" })).toBe(
-      "Front desk, Mall Road"
+    expect(formatDeliveryAddress({ address: "Empfang, Musterstraße" })).toBe(
+      "Empfang, Musterstraße"
     );
   });
 
   it("builds a maps url only when coordinates are available", () => {
-    expect(getMapsUrl({ lat: 33.6135745, lng: 73.1320974 })).toBe(
-      "https://www.google.com/maps?q=33.6135745,73.1320974"
+    expect(getMapsUrl({ lat: 52.52, lng: 13.405 })).toBe(
+      "https://www.google.com/maps?q=52.52,13.405"
     );
     expect(getMapsUrl({ street: "No coordinates" })).toBeNull();
   });
@@ -112,7 +108,7 @@ describe("order details utils", () => {
       getOrderAddressPreview(
         {
           orderType: "DINE_IN",
-          branch: { name: "American Corner" },
+          branch: { name: "Bistro am Markt" },
         },
         {
           addressPending: "Address pending",
@@ -123,8 +119,8 @@ describe("order details utils", () => {
       )
     ).toEqual({
       primary: "Dine in",
-      secondary: "American Corner",
-      full: "American Corner",
+      secondary: "Bistro am Markt",
+      full: "Bistro am Markt",
     });
   });
 });

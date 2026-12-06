@@ -1,5 +1,7 @@
 "use client";
 
+
+import { LocalizedText } from "@/components/common/LocalizedText";
 import Image from "next/image";
 import { ChevronDown, ShoppingCart } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -19,6 +21,7 @@ import {
   setClientStorageItem,
 } from "@/services/storage";
 import { getApiErrorMessage } from "@/lib/errors";
+import { resolvePosCheckoutErrorMessage } from "@/components/pages/Pos/components/pos/pos-checkout-errors";
 import {
   DATE_TIME_24_HOUR_INPUT_LANG,
   getLocalTodayDateTimeInputValue,
@@ -846,7 +849,13 @@ export default function PosCart() {
       });
 
       if (!res || res.error) {
-        return toast.error(getResponseMessage(res, t("toast.checkoutFailed")));
+        return toast.error(
+          resolvePosCheckoutErrorMessage(
+            res,
+            t,
+            getResponseMessage(res, t("toast.checkoutFailed")),
+          ),
+        );
       }
 
       const orderData = getCartData(res);
@@ -880,7 +889,13 @@ export default function PosCart() {
       setAddresses([]);
       setSelectedAddress(null);
     } catch (err) {
-      toast.error(getApiErrorMessage(err, t("toast.orderFailed")));
+      toast.error(
+        resolvePosCheckoutErrorMessage(
+          err,
+          t,
+          getApiErrorMessage(err, t("toast.orderFailed")),
+        ),
+      );
     } finally {
       setPlacingOrder(false);
     }
@@ -943,11 +958,11 @@ export default function PosCart() {
                           <span className="font-semibold text-primary">
                             {formatMoney(item.unitPrice)}
                           </span>
-                          <span>× {item.quantity}</span>
+                          <span><LocalizedText messageKey="message003" /> {item.quantity}</span>
                         </div>
                       ) : (
                         <p>
-                          {formatMoney(item.unitPrice)} × {item.quantity}
+                          {formatMoney(item.unitPrice)} <LocalizedText messageKey="message003" /> {item.quantity}
                         </p>
                       )}
                     </div>
@@ -959,7 +974,7 @@ export default function PosCart() {
                             className="text-[11px] leading-4 text-gray-400"
                           >
                             {modifier.name} + {formatMoney(modifier.unitPrice)}{" "}
-                            × {modifier.quantity}
+                            <LocalizedText messageKey="message003" /> {modifier.quantity}
                           </p>
                         ))}
                       </div>

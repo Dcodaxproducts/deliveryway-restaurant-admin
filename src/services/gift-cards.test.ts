@@ -28,7 +28,7 @@ const mockedDelete = vi.mocked(httpClient.delete);
 const giftCardPayload: GiftCardCreatePayload = {
   restaurantId: "restaurant-1",
   branchId: "branch-1",
-  title: "Rs 1000 Gift Card",
+  title: "100 EUR Gift Card",
   amount: 1000,
   startsAt: "2026-06-04T00:00:00.000Z",
   expiresAt: "2026-12-31T23:59:59.000Z",
@@ -39,7 +39,7 @@ const giftCardResponse = {
   data: {
     id: "gift-card-1",
     code: "GIFT-ABCD1234",
-    title: "Rs 1000 Gift Card",
+    title: "100 EUR Gift Card",
     kind: "GIFT_CARD",
     discountValue: 1000,
     amount: 1000,

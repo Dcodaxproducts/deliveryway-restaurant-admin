@@ -1,5 +1,7 @@
 "use client";
 
+
+import { getLocalizedMessage } from "@/lib/localized-message";
 import {
   Banknote,
   CalendarClock,
@@ -14,6 +16,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
+import { DataPagination } from "@/components/ui/data-pagination";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -49,8 +52,28 @@ export function RestaurantWalletPayoutSection({
 }) {
   const t = useTranslations("settings.walletPayout");
   const locale = useLocale();
+  const [payoutPage, setPayoutPage] = useState(1);
   const walletQuery = useRestaurantWallet(restaurantId);
-  const payoutRequestsQuery = useRestaurantPayoutRequests(restaurantId);
+  const payoutRequestsQuery = useRestaurantPayoutRequests(
+    restaurantId,
+    payoutPage,
+    8,
+  );
+  useEffect(() => {
+    if (
+      payoutPage > 1 &&
+      !payoutRequestsQuery.isFetching &&
+      !payoutRequestsQuery.isError &&
+      payoutRequestsQuery.data?.data.length === 0
+    ) {
+      setPayoutPage((page) => Math.max(1, page - 1));
+    }
+  }, [
+    payoutPage,
+    payoutRequestsQuery.data?.data.length,
+    payoutRequestsQuery.isError,
+    payoutRequestsQuery.isFetching,
+  ]);
   const providerSettingsQuery =
     useRestaurantPayoutProviderRequests(restaurantId);
   const createPayoutRequest = useCreateRestaurantPayoutRequest();
@@ -505,7 +528,7 @@ export function RestaurantWalletPayoutSection({
                   label={t("request.bankName")}
                   value={bankName}
                   onChange={setBankName}
-                  placeholder="Bank"
+                  placeholder={getLocalizedMessage("message045")}
                 />
                 <PayoutInput
                   id="payout-title"
@@ -526,14 +549,14 @@ export function RestaurantWalletPayoutSection({
                   label={t("request.iban")}
                   value={iban}
                   onChange={setIban}
-                  placeholder="DE00..."
+                  placeholder={getLocalizedMessage("message093")}
                 />
                 <PayoutInput
                   id="payout-phone"
                   label={t("request.phone")}
                   value={phone}
                   onChange={setPhone}
-                  placeholder="+49..."
+                  placeholder="+49 30 12345678"
                 />
               </div>
               <div className={formGroupClassName}>
@@ -579,9 +602,9 @@ export function RestaurantWalletPayoutSection({
               </p>
             ) : null}
             {!payoutRequestsQuery.isLoading && !payoutRequestsQuery.isError ? (
-              payoutRequestsQuery.data?.length ? (
+              payoutRequestsQuery.data?.data.length ? (
                 <div className="overflow-hidden rounded-xl border border-[#E8E8E8]">
-                  {payoutRequestsQuery.data.slice(0, 8).map((request) => (
+                  {payoutRequestsQuery.data.data.map((request) => (
                     <div
                       key={request.id}
                       className="space-y-2 border-b border-[#E8E8E8] px-4 py-3 last:border-b-0"
@@ -617,6 +640,33 @@ export function RestaurantWalletPayoutSection({
                 </p>
               )
             ) : null}
+            <div className="overflow-hidden rounded-xl border border-[#E8E8E8] bg-white shadow-sm">
+              <DataPagination
+                summary={t("requests.page", {
+                  page: payoutPage,
+                  total: Math.max(
+                    1,
+                    payoutRequestsQuery.data?.meta.totalPages ?? 1,
+                  ),
+                })}
+                previousLabel={t("requests.previous")}
+                nextLabel={t("requests.next")}
+                page={payoutPage}
+                hasNextPage={
+                  payoutPage <
+                  (payoutRequestsQuery.data?.meta.totalPages ?? 1)
+                }
+                isLoading={
+                  payoutRequestsQuery.isLoading ||
+                  payoutRequestsQuery.isFetching
+                }
+                isError={payoutRequestsQuery.isError}
+                onPrevious={() =>
+                  setPayoutPage((page) => Math.max(1, page - 1))
+                }
+                onNext={() => setPayoutPage((page) => page + 1)}
+              />
+            </div>
           </div>
         </div>
       </section>

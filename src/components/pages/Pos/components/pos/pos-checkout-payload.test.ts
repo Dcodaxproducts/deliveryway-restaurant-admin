@@ -86,8 +86,8 @@ describe("pos checkout payload", () => {
     const payload = buildPosCheckoutPayload({
       customer: {
         id: "guest-1",
-        firstName: "Bilal",
-        lastName: "Shah",
+        firstName: "Max",
+        lastName: "Mustermann",
         phone: " +49123456789 ",
         isGuest: true,
       },
@@ -96,8 +96,8 @@ describe("pos checkout payload", () => {
     });
 
     expect(payload.guestContact).toEqual({
-      firstName: "Bilal",
-      lastName: "Shah",
+      firstName: "Max",
+      lastName: "Mustermann",
       phone: "+49123456789",
       privacyPolicyAccepted: true,
     });
@@ -107,9 +107,9 @@ describe("pos checkout payload", () => {
     const payload = buildPosCheckoutPayload({
       customer: {
         id: "guest-1",
-        firstName: "Bilal",
+        firstName: "Max",
         lastName: "Customer",
-        email: "bilal@example.com",
+        email: "max.mustermann@beispiel.de",
         isGuest: true,
       },
       orderType: "TAKEAWAY",
@@ -117,8 +117,8 @@ describe("pos checkout payload", () => {
     });
 
     expect(payload.guestContact).toEqual({
-      firstName: "Bilal",
-      email: "bilal@example.com",
+      firstName: "Max",
+      email: "max.mustermann@beispiel.de",
       privacyPolicyAccepted: true,
     });
   });
@@ -148,7 +148,7 @@ describe("pos checkout payload", () => {
       orderType: "DELIVERY",
       paymentMethod: "COD",
       guestDeliveryAddress: {
-        street: " Main Street 1 ",
+        street: " Musterstraße 1 ",
         area: "12",
         postalCode: " 12345 ",
         city: " Berlin ",
@@ -160,7 +160,7 @@ describe("pos checkout payload", () => {
     });
 
     expect(payload.guestDeliveryAddress).toEqual({
-      street: "Main Street 1",
+      street: "Musterstraße 1",
       area: "12",
       postalCode: "12345",
       city: "Berlin",
@@ -235,7 +235,7 @@ describe("pos checkout payload", () => {
   it("requires guest delivery address fields and coordinates", () => {
     expect(
       hasGuestDeliveryAddress({
-        street: "Main Street 1",
+        street: "Musterstraße 1",
         postalCode: "12345",
         city: "Berlin",
         state: "Berlin",
@@ -247,7 +247,7 @@ describe("pos checkout payload", () => {
 
     expect(
       hasGuestDeliveryAddress({
-        street: "Main Street 1",
+        street: "Musterstraße 1",
         postalCode: "",
         city: "Berlin",
         state: "Berlin",
@@ -261,7 +261,7 @@ describe("pos checkout payload", () => {
   it("requires valid guest delivery latitude and longitude", () => {
     expect(
       hasGuestDeliveryAddress({
-        street: "Main Street 1",
+        street: "Musterstraße 1",
         postalCode: "12345",
         city: "Berlin",
         state: "Berlin",
@@ -273,7 +273,7 @@ describe("pos checkout payload", () => {
 
     expect(
       hasGuestDeliveryAddress({
-        street: "Main Street 1",
+        street: "Musterstraße 1",
         postalCode: "12345",
         city: "Berlin",
         state: "Berlin",
@@ -285,7 +285,7 @@ describe("pos checkout payload", () => {
 
     expect(
       hasGuestDeliveryAddress({
-        street: "Main Street 1",
+        street: "Musterstraße 1",
         postalCode: "12345",
         city: "Berlin",
         state: "Berlin",

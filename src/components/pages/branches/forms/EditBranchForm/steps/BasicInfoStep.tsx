@@ -12,6 +12,7 @@ import ImageDropzoneUpload from "@/components/ui/ImageDropzoneUpload";
 import { Switch } from "@/components/ui/switch";
 import type { BranchFormData } from "@/components/pages/branches/forms/EditBranchForm/types";
 import { useTranslations } from "next-intl";
+import { BRANCH_ADMIN_PLACEHOLDER_KEYS } from "@/components/pages/Branches/branch-admin-placeholders";
 
 type EditBranchStepOneProps = {
   data: BranchFormData | null;
@@ -27,10 +28,30 @@ const toCoordinate = (value: unknown) => {
 };
 
 const adminFieldConfigs = [
-  { name: "firstName", labelKey: "firstName", type: "text" },
-  { name: "lastName", labelKey: "lastName", type: "text" },
-  { name: "email", labelKey: "email", type: "email" },
-  { name: "phone", labelKey: "phone", type: "text" },
+  {
+    name: "firstName",
+    labelKey: "firstName",
+    placeholderKey: BRANCH_ADMIN_PLACEHOLDER_KEYS.firstName,
+    type: "text",
+  },
+  {
+    name: "lastName",
+    labelKey: "lastName",
+    placeholderKey: BRANCH_ADMIN_PLACEHOLDER_KEYS.lastName,
+    type: "text",
+  },
+  {
+    name: "email",
+    labelKey: "email",
+    placeholderKey: BRANCH_ADMIN_PLACEHOLDER_KEYS.email,
+    type: "email",
+  },
+  {
+    name: "phone",
+    labelKey: "phone",
+    placeholderKey: BRANCH_ADMIN_PLACEHOLDER_KEYS.phone,
+    type: "text",
+  },
   { name: "password", labelKey: "password", type: "password" },
 ] as const;
 
@@ -200,8 +221,8 @@ function EditBranchStepOne({ data, setData }: EditBranchStepOneProps) {
               type={field.type}
               placeholder={
                 field.type === "password"
-                  ? t("branchAdminPasswordEditPlaceholder")
-                  : undefined
+                  ? t(BRANCH_ADMIN_PLACEHOLDER_KEYS.passwordEdit)
+                  : t(field.placeholderKey)
               }
               value={data.branchAdmin?.[field.name] || ""}
               onChange={(val) => update(["branchAdmin", field.name], val)}

@@ -46,12 +46,12 @@ describe("mapPlaceToAddressFields", () => {
         address_components: [
           { long_name: "40", short_name: "40", types: ["street_number"] },
         ],
-        formatted_address: "Example Street 40, 10000 City",
+        formatted_address: "Musterstraße 40, 10115 Berlin",
       },
       { lat: 1, lng: 2 }
     );
 
-    expect(fields.street).toBe("Example Street");
+    expect(fields.street).toBe("Musterstraße");
     expect(fields.shopNumber).toBe("40");
   });
 
@@ -60,38 +60,38 @@ describe("mapPlaceToAddressFields", () => {
       {
         address_components: [
           { long_name: "12", short_name: "12", types: ["street_number"] },
-          { long_name: "High Road", short_name: "High Rd", types: ["route"] },
-          { long_name: "Wembley", short_name: "Wembley", types: ["postal_town"] },
+          { long_name: "Hauptstraße", short_name: "Hauptstr.", types: ["route"] },
+          { long_name: "Berlin", short_name: "Berlin", types: ["postal_town"] },
           {
-            long_name: "Alperton",
-            short_name: "Alperton",
+            long_name: "Mitte",
+            short_name: "Mitte",
             types: ["sublocality_level_1"],
           },
-          { long_name: "HA0 1AA", short_name: "HA0 1AA", types: ["postal_code"] },
+          { long_name: "10115", short_name: "10115", types: ["postal_code"] },
         ],
       },
-      { lat: 51.54, lng: -0.29 },
+      { lat: 52.52, lng: 13.405 },
     );
 
-    expect(fields.city).toBe("Wembley");
-    expect(fields.area).toBe("Alperton");
-    expect(fields.postalCode).toBe("HA0 1AA");
+    expect(fields.city).toBe("Berlin");
+    expect(fields.area).toBe("Mitte");
+    expect(fields.postalCode).toBe("10115");
   });
 
   it("prefers a street-level reverse-geocode result over a plus-code result", () => {
     const plusCodeResult = {
       address_components: [
-        { long_name: "Islamabad", short_name: "Islamabad", types: ["locality"] },
+        { long_name: "Hamburg", short_name: "Hamburg", types: ["locality"] },
       ],
-      formatted_address: "P2H5+GH Islamabad",
+      formatted_address: "20095 Hamburg",
     };
     const streetResult = {
       address_components: [
         { long_name: "12", short_name: "12", types: ["street_number"] },
-        { long_name: "Street 8", short_name: "Street 8", types: ["route"] },
-        { long_name: "44000", short_name: "44000", types: ["postal_code"] },
+        { long_name: "Musterstraße", short_name: "Musterstraße", types: ["route"] },
+        { long_name: "20095", short_name: "20095", types: ["postal_code"] },
       ],
-      formatted_address: "Street 8, Islamabad",
+      formatted_address: "Musterstraße, Hamburg",
     };
 
     expect(selectBestGeocodeResult([plusCodeResult, streetResult])).toBe(streetResult);

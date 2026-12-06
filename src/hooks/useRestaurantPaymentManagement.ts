@@ -1,8 +1,14 @@
 "use client";
 
+
+import { getLocalizedMessage } from "@/lib/localized-message";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
+import {
+  invalidateRestaurantPayoutRequestPages,
+  restaurantPaymentManagementKeys,
+} from "@/lib/restaurant-payment-management-cache";
 import {
   createRestaurantPayoutRequest,
   getRestaurantPayoutRequests,
@@ -14,16 +20,7 @@ import {
   type UpdateRestaurantPaymentMethodsPayload,
 } from "@/services/restaurant-payment-management";
 
-export const restaurantPaymentManagementKeys = {
-  detail: (restaurantId?: string | null) =>
-    ["restaurant-payment-management", restaurantId ?? ""] as const,
-  wallet: (restaurantId?: string | null) =>
-    ["restaurant-wallet", restaurantId ?? ""] as const,
-  payoutRequests: (restaurantId?: string | null) =>
-    ["restaurant-payout-requests", restaurantId ?? ""] as const,
-  payoutProviderRequests: (restaurantId?: string | null) =>
-    ["restaurant-payout-provider-requests", restaurantId ?? ""] as const,
-};
+export { restaurantPaymentManagementKeys } from "@/lib/restaurant-payment-management-cache";
 
 export const useRestaurantPaymentManagement = (
   restaurantId?: string | null,
@@ -52,13 +49,13 @@ export const useUpdateRestaurantCustomerPaymentMethods = () => {
           variables.restaurantId,
         ),
       });
-      toast.success("Payment methods updated");
+      toast.success(getLocalizedMessage("message272"));
     },
     onError: (
       error: Error & { response?: { data?: { message?: string } } },
     ) => {
       toast.error(
-        error.response?.data?.message ?? "Unable to update payment methods",
+        error.response?.data?.message ?? getLocalizedMessage("notification140"),
       );
     },
   });
@@ -71,11 +68,21 @@ export const useRestaurantWallet = (restaurantId?: string | null) =>
     enabled: Boolean(restaurantId),
   });
 
-export const useRestaurantPayoutRequests = (restaurantId?: string | null) =>
+export const useRestaurantPayoutRequests = (
+  restaurantId?: string | null,
+  page = 1,
+  limit = 8,
+) =>
   useQuery({
-    queryKey: restaurantPaymentManagementKeys.payoutRequests(restaurantId),
-    queryFn: () => getRestaurantPayoutRequests(restaurantId as string),
+    queryKey: restaurantPaymentManagementKeys.payoutRequests(
+      restaurantId,
+      page,
+      limit,
+    ),
+    queryFn: () =>
+      getRestaurantPayoutRequests(restaurantId as string, page, limit),
     enabled: Boolean(restaurantId),
+    placeholderData: (previousData) => previousData,
   });
 
 export const useCreateRestaurantPayoutRequest = () => {
@@ -95,18 +102,17 @@ export const useCreateRestaurantPayoutRequest = () => {
           variables.restaurantId,
         ),
       });
-      queryClient.invalidateQueries({
-        queryKey: restaurantPaymentManagementKeys.payoutRequests(
-          variables.restaurantId,
-        ),
-      });
-      toast.success("Payout request submitted");
+      invalidateRestaurantPayoutRequestPages(
+        queryClient,
+        variables.restaurantId,
+      );
+      toast.success(getLocalizedMessage("message278"));
     },
     onError: (
       error: Error & { response?: { data?: { message?: string } } },
     ) => {
       toast.error(
-        error.response?.data?.message ?? "Unable to submit payout request",
+        error.response?.data?.message ?? getLocalizedMessage("notification134"),
       );
     },
   });

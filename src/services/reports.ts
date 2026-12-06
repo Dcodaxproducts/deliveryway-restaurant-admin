@@ -344,7 +344,10 @@ export const getGeneratedInvoices = async (
   params?: GeneratedInvoicesParams,
 ): Promise<GeneratedInvoicesResponse> => {
   const { data } = await api.get("/admin/reports/generated-invoices", {
-    params: cleanParams(params),
+    params: cleanParams({
+      ...params,
+      kinds: params?.kinds?.join(","),
+    }),
   });
 
   return data;

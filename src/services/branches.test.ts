@@ -71,12 +71,12 @@ describe("branches service", () => {
     mockedApi.patch.mockResolvedValueOnce({ data: { success: true } });
 
     const payload = {
-      name: "Blue Area",
+      name: "Berlin Mitte",
       branchAdmin: {
-        email: "manager@example.com",
-        firstName: "Ali",
-        lastName: "Khan",
-        phone: "+923001234567",
+        email: "manager@beispielrestaurant.de",
+        firstName: "Max",
+        lastName: "Mustermann",
+        phone: "+493012345678",
       },
     };
 
