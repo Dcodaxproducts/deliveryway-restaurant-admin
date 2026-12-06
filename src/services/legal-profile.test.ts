@@ -29,6 +29,7 @@ describe("legal profile service", () => {
           restaurantId: "restaurant-1",
           legalProfile: {
             ownerName: "Amina Owner",
+            representativeName: "Rana Representative",
             legalBusinessName: "DeliveryWays Kitchen LLC",
             taxNumber: "VAT-123",
             businessAddress: {
@@ -41,10 +42,11 @@ describe("legal profile service", () => {
             contractText: "Legal terms",
           },
         },
-      })
+      }),
     ).toEqual({
       restaurantId: "restaurant-1",
       ownerName: "Amina Owner",
+      representativeName: "Rana Representative",
       legalBusinessName: "DeliveryWays Kitchen LLC",
       taxNumber: "VAT-123",
       businessAddress: {
@@ -64,7 +66,7 @@ describe("legal profile service", () => {
     await getLegalProfile("restaurant 1");
 
     expect(mockedHttpClient.get).toHaveBeenCalledWith(
-      "/restaurants/restaurant%201/legal-profile"
+      "/restaurants/restaurant%201/legal-profile",
     );
   });
 
@@ -87,6 +89,7 @@ describe("legal profile service", () => {
   it("patches legal profile payload", async () => {
     const payload = {
       ownerName: "Amina Owner",
+      representativeName: "Rana Representative",
       legalBusinessName: "DeliveryWays Kitchen LLC",
       taxNumber: "VAT-123",
       businessAddress: {
@@ -104,7 +107,7 @@ describe("legal profile service", () => {
 
     expect(mockedHttpClient.patch).toHaveBeenCalledWith(
       "/restaurants/restaurant-1/legal-profile",
-      payload
+      payload,
     );
   });
 });

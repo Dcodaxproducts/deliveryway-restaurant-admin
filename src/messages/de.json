@@ -3544,6 +3544,7 @@
     "businessSectionTitle": "Geschaeftsidentitaet",
     "businessSectionDescription": "Dies ist die rechtliche Identitaet, die Kunden und oeffentliche Rechtsseiten referenzieren koennen.",
     "ownerName": "Inhabername",
+    "representativeName": "Vertretungsberechtigte Person",
     "authProfileOwner": "Inhaber aus Auth-Profil",
     "legalBusinessName": "Rechtlicher Firmenname",
     "legalBusinessNamePlaceholder": "DeliveryWays Kitchen LLC",

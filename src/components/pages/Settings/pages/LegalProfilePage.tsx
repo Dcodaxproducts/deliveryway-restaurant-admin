@@ -37,6 +37,7 @@ import {
 
 const toPayload = (profile: LegalProfile): LegalProfilePayload => ({
   ownerName: profile.ownerName.trim(),
+  representativeName: profile.representativeName.trim(),
   legalBusinessName: profile.legalBusinessName.trim(),
   taxNumber: profile.taxNumber.trim(),
   businessAddress: {
@@ -87,17 +88,19 @@ export function LegalProfilePage() {
   const formDisabled = !canEdit || loading || !activeDraftProfile;
   const savedPayload = useMemo(
     () => toPayload(savedProfile ?? createEmptyLegalProfile(restaurantId)),
-    [restaurantId, savedProfile]
+    [restaurantId, savedProfile],
   );
   const draftPayload = useMemo(
     () => toPayload(displayedProfile),
-    [displayedProfile]
+    [displayedProfile],
   );
-  const isDirty = Boolean(activeDraftProfile) &&
+  const isDirty =
+    Boolean(activeDraftProfile) &&
     JSON.stringify(draftPayload) !== JSON.stringify(savedPayload);
   const addressPreview = formatAddressPreview(displayedProfile);
   const completionItems = [
     Boolean(draftPayload.ownerName),
+    Boolean(draftPayload.representativeName),
     Boolean(draftPayload.legalBusinessName),
     Boolean(draftPayload.taxNumber),
     Boolean(addressPreview),
@@ -113,7 +116,7 @@ export function LegalProfilePage() {
         savedProfile,
         isLoading,
         isError,
-      })
+      }),
     );
   }, [isError, isLoading, restaurantId, savedProfile]);
 
@@ -128,7 +131,7 @@ export function LegalProfilePage() {
 
   const updateAddressField = (
     key: keyof LegalProfilePayload["businessAddress"],
-    value: string
+    value: string,
   ) => {
     setDraftState((state) => ({
       ...state,
@@ -192,7 +195,11 @@ export function LegalProfilePage() {
               disabled={loading || isFetching}
               className="h-10 rounded-full border-[#D0D5DD] bg-white text-[#344054]"
             >
-              {isFetching ? <Loader2 className="animate-spin" /> : <RefreshCw />}
+              {isFetching ? (
+                <Loader2 className="animate-spin" />
+              ) : (
+                <RefreshCw />
+              )}
               {commonT("refresh")}
             </Button>
             <Button
@@ -229,7 +236,11 @@ export function LegalProfilePage() {
               disabled={isFetching}
               className="h-9 border-[#FDA29B] bg-white text-[#B42318]"
             >
-              {isFetching ? <Loader2 className="animate-spin" /> : <RefreshCw />}
+              {isFetching ? (
+                <Loader2 className="animate-spin" />
+              ) : (
+                <RefreshCw />
+              )}
               {t("retry")}
             </Button>
           </div>
@@ -279,6 +290,14 @@ export function LegalProfilePage() {
                 placeholder={t("ownerName")}
                 disabled={formDisabled}
                 onChange={(value) => updateField("ownerName", value)}
+              />
+              <Field
+                id="representative-name"
+                label={t("representativeName")}
+                value={displayedProfile.representativeName}
+                placeholder={t("representativeName")}
+                disabled={formDisabled}
+                onChange={(value) => updateField("representativeName", value)}
               />
               <Field
                 id="legal-business-name"
@@ -350,7 +369,10 @@ export function LegalProfilePage() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="contract-text" className="text-sm font-semibold text-[#344054]">
+              <Label
+                htmlFor="contract-text"
+                className="text-sm font-semibold text-[#344054]"
+              >
                 {t("contractText")}
               </Label>
               <Textarea
@@ -358,7 +380,9 @@ export function LegalProfilePage() {
                 value={displayedProfile.contractText}
                 placeholder={t("contractTextPlaceholder")}
                 disabled={formDisabled}
-                onChange={(event) => updateField("contractText", event.target.value)}
+                onChange={(event) =>
+                  updateField("contractText", event.target.value)
+                }
                 className="min-h-[360px] resize-y rounded-2xl border-[#D0D5DD] bg-white px-5 py-4 text-sm leading-7 text-[#344054] shadow-none focus-visible:ring-[#C1121F]/20 disabled:cursor-not-allowed disabled:bg-[#F9FAFB]"
               />
             </div>
@@ -377,8 +401,18 @@ export function LegalProfilePage() {
                   label={t("ownerName")}
                   value={displayedProfile.ownerName || "-"}
                 />
-                <PreviewRow label={t("taxNumber")} value={displayedProfile.taxNumber || "-"} />
-                <PreviewRow label={t("address")} value={addressPreview || "-"} />
+                <PreviewRow
+                  label={t("representativeName")}
+                  value={displayedProfile.representativeName || "-"}
+                />
+                <PreviewRow
+                  label={t("taxNumber")}
+                  value={displayedProfile.taxNumber || "-"}
+                />
+                <PreviewRow
+                  label={t("address")}
+                  value={addressPreview || "-"}
+                />
               </div>
               <div className="mt-5 rounded-2xl bg-[#F8F9FB] p-4">
                 <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[#98A2B3]">
@@ -387,7 +421,9 @@ export function LegalProfilePage() {
                 {displayedProfile.contractText.trim() ? (
                   <div
                     className="mt-3 max-h-[360px] overflow-auto text-sm leading-6 text-[#475467] [&_a]:font-semibold [&_a]:text-[#C1121F] [&_h1]:mb-3 [&_h1]:mt-5 [&_h1]:text-2xl [&_h1]:font-semibold [&_h1]:leading-tight [&_h1]:text-[#101828] [&_h2]:mb-2 [&_h2]:mt-5 [&_h2]:text-xl [&_h2]:font-semibold [&_h2]:leading-tight [&_h2]:text-[#101828] [&_h3]:mb-2 [&_h3]:mt-4 [&_h3]:text-base [&_h3]:font-semibold [&_h3]:text-[#101828] [&_li]:my-1 [&_ol]:my-3 [&_ol]:pl-5 [&_p]:mb-3 [&_strong]:text-[#101828] [&_ul]:my-3 [&_ul]:pl-5"
-                    dangerouslySetInnerHTML={{ __html: displayedProfile.contractText }}
+                    dangerouslySetInnerHTML={{
+                      __html: displayedProfile.contractText,
+                    }}
                   />
                 ) : (
                   <p className="mt-2 text-sm leading-6 text-[#475467]">
@@ -431,7 +467,7 @@ function SummaryCard({
             "inline-flex size-10 shrink-0 items-center justify-center rounded-full",
             tone === "success" && "bg-[#ECFDF3] text-[#039855]",
             tone === "warning" && "bg-[#FFFAEB] text-[#DC6803]",
-            tone === "neutral" && "bg-[#F2F4F7] text-[#475467]"
+            tone === "neutral" && "bg-[#F2F4F7] text-[#475467]",
           )}
         >
           <Icon className="size-5" />
@@ -458,7 +494,12 @@ function SectionHeader({
         <Icon className="size-5" />
       </span>
       <div>
-        <h2 className={cn("font-semibold text-[#101828]", compact ? "text-base" : "text-xl")}>
+        <h2
+          className={cn(
+            "font-semibold text-[#101828]",
+            compact ? "text-base" : "text-xl",
+          )}
+        >
           {title}
         </h2>
         <p className="mt-1 text-sm leading-6 text-[#667085]">{description}</p>

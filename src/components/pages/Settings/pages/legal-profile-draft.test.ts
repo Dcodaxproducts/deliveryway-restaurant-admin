@@ -7,9 +7,13 @@ import {
   type LegalProfileDraftState,
 } from "./legal-profile-draft";
 
-const profile = (restaurantId: string, legalBusinessName: string): LegalProfile => ({
+const profile = (
+  restaurantId: string,
+  legalBusinessName: string,
+): LegalProfile => ({
   restaurantId,
   ownerName: "Owner Name",
+  representativeName: "Representative Name",
   legalBusinessName,
   taxNumber: "",
   businessAddress: {
