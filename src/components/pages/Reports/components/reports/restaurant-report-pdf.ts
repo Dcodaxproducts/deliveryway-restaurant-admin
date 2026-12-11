@@ -90,24 +90,44 @@ export const sanitizeFileName = (value: string) => {
 
 export const buildReportFileName = ({
   restaurantName,
+  restaurantId,
   reportName,
   period,
   now = new Date(),
 }: {
   restaurantName?: string | null;
+  restaurantId?: string | null;
   reportName: string;
   period?: { fromDate?: string; toDate?: string };
   now?: Date;
 }) => {
-  const fromDate = period?.fromDate?.slice(0, 10);
-  const toDate = period?.toDate?.slice(0, 10);
+  const toLocalDatePart = (value?: string) => {
+    if (!value) return undefined;
+    if (/^\d{4}-\d{2}-\d{2}$/.test(value)) return value;
+
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return undefined;
+
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+    return `${year}-${month}-${day}`;
+  };
+  const fromDate = toLocalDatePart(period?.fromDate);
+  const toDate = toLocalDatePart(period?.toDate);
   const datePart =
     fromDate && toDate
       ? fromDate === toDate
         ? fromDate
         : `${fromDate}_to_${toDate}`
       : fromDate ?? toDate ?? now.toISOString().slice(0, 10);
-  const baseName = [restaurantName || "restaurant", reportName, datePart]
+  const baseName = [
+    restaurantName || "restaurant",
+    restaurantId,
+    reportName,
+    datePart,
+  ]
+    .filter((part): part is string => Boolean(part))
     .map(sanitizeFileName)
     .filter(Boolean)
     .join("-");
@@ -646,6 +666,7 @@ export const downloadRestaurantDashboardReportPdf = ({
     doc.save(
       buildReportFileName({
         restaurantName,
+        restaurantId,
         reportName: title || "order-report",
         period,
       }),
@@ -884,6 +905,7 @@ export const downloadRestaurantDashboardReportPdf = ({
   doc.save(
     buildReportFileName({
       restaurantName,
+      restaurantId,
       reportName: title || "restaurant-report",
       period,
     }),

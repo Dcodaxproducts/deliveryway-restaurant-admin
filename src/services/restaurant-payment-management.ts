@@ -42,13 +42,22 @@ export type RestaurantWallet = {
   carryForwardAvailableAmount: number | null;
   totalOrderAmount: number | null;
   platformCollectedAmount: number | null;
+  platformHeldAmount: number | null;
   grossCollectedAmount: number | null;
   commissionLiabilityAmount: number | null;
+  commissionLiabilityNetAmount: number | null;
+  commissionTaxIncluded: boolean | null;
   restaurantTransactionFeeAmount: number | null;
+  restaurantTransactionFeeNetAmount: number | null;
+  restaurantTransactionFeesTaxIncluded: boolean | null;
   vatPercentage: number | null;
   vatAmount: number | null;
   billingMonth: string | null;
   billingPeriod: {
+    from: string | null;
+    to: string | null;
+  } | null;
+  payoutPeriod: {
     from: string | null;
     to: string | null;
   } | null;
@@ -61,8 +70,14 @@ export type RestaurantWallet = {
   monthlyFeeDeductedThisMonth: number | null;
   monthlyFeeDueNextPayoutAmount: number | null;
   monthlyFeeOutstandingAmount: number | null;
+  serviceFeeNetAmount: number | null;
+  serviceFeeAmount: number | null;
+  serviceFeeTaxIncluded: boolean | null;
+  serviceFeeTaxRatePercentage: number | null;
   previousPayoutAmount: number | null;
   totalDeductionsAmount: number | null;
+  currentNetAmount: number | null;
+  reconciliationDifferenceAmount: number | null;
   availablePayoutBalance: number | null;
   payoutCycle: string | null;
   nextPayoutAt: string | null;
@@ -224,6 +239,7 @@ const normalizeWallet = (response: unknown): RestaurantWallet => {
   const wallet = firstRecord(data.wallet, data.account, data);
   const activePlan = getRecord(wallet.activePlan);
   const billingPeriod = getRecord(wallet.billingPeriod);
+  const payoutPeriod = getRecord(wallet.payoutPeriod ?? wallet.billingPeriod);
   const customerWalletExposure = firstRecord(
     wallet.customerWalletExposure,
     data.customerWalletExposure,
@@ -245,18 +261,43 @@ const normalizeWallet = (response: unknown): RestaurantWallet => {
     platformCollectedAmount: getNumber(
       wallet.platformCollectedAmount ?? wallet.grossCollectedAmount,
     ),
+    platformHeldAmount: getNumber(
+      wallet.platformHeldAmount ?? wallet.platformCollectedAmount,
+    ),
     grossCollectedAmount: getNumber(wallet.grossCollectedAmount),
     commissionLiabilityAmount: getNumber(wallet.commissionLiabilityAmount),
+    commissionLiabilityNetAmount: getNumber(
+      wallet.commissionLiabilityNetAmount,
+    ),
+    commissionTaxIncluded:
+      typeof wallet.commissionTaxIncluded === "boolean"
+        ? wallet.commissionTaxIncluded
+        : null,
     restaurantTransactionFeeAmount: getNumber(
       wallet.restaurantTransactionFeeAmount,
     ),
-    vatPercentage: getNumber(wallet.vatPercentage),
+    restaurantTransactionFeeNetAmount: getNumber(
+      wallet.restaurantTransactionFeeNetAmount,
+    ),
+    restaurantTransactionFeesTaxIncluded:
+      typeof wallet.restaurantTransactionFeesTaxIncluded === "boolean"
+        ? wallet.restaurantTransactionFeesTaxIncluded
+        : null,
+    vatPercentage: getNumber(
+      wallet.taxRatePercentage ?? wallet.vatPercentage,
+    ),
     vatAmount: getNumber(wallet.vatAmount),
     billingMonth: getString(wallet.billingMonth),
     billingPeriod: Object.keys(billingPeriod).length
       ? {
           from: getString(billingPeriod.from),
           to: getString(billingPeriod.to),
+        }
+      : null,
+    payoutPeriod: Object.keys(payoutPeriod).length
+      ? {
+          from: getString(payoutPeriod.from),
+          to: getString(payoutPeriod.to),
         }
       : null,
     monthlyFeeAmount: getNumber(
@@ -274,8 +315,23 @@ const normalizeWallet = (response: unknown): RestaurantWallet => {
       monthlyFee.dueNextPayoutAmount ?? wallet.monthlyFeeDueNextPayoutAmount,
     ),
     monthlyFeeOutstandingAmount: getNumber(wallet.monthlyFeeOutstandingAmount),
+    serviceFeeNetAmount: getNumber(wallet.serviceFeeNetAmount),
+    serviceFeeAmount: getNumber(wallet.serviceFeeAmount),
+    serviceFeeTaxIncluded:
+      typeof wallet.serviceFeeTaxIncluded === "boolean"
+        ? wallet.serviceFeeTaxIncluded
+        : null,
+    serviceFeeTaxRatePercentage: getNumber(
+      wallet.serviceFeeTaxRatePercentage,
+    ),
     previousPayoutAmount: getNumber(wallet.previousPayoutAmount),
     totalDeductionsAmount: getNumber(wallet.totalDeductionsAmount),
+    currentNetAmount: getNumber(
+      wallet.currentNetAmount ?? wallet.currentPeriodNetContributionAmount,
+    ),
+    reconciliationDifferenceAmount: getNumber(
+      wallet.reconciliationDifferenceAmount,
+    ),
     availablePayoutBalance: getNumber(
       wallet.availablePayoutBalance ??
         wallet.availableBalance ??
