@@ -1,6 +1,7 @@
 import { resolveAppliedOrderCoupon } from "@/lib/order-discount";
 import { resolveOrderDealDisplayName } from "@/lib/order-deal-name";
 import type { PrintingPaperSize } from "@/services/printing";
+import { resolveReceiptPaperProfile } from "@/lib/receipt-paper-profile";
 
 type TicketModifier = {
   name: string;
@@ -288,19 +289,12 @@ export const normalizeOrderTicket = (value: unknown): OrderTicket => {
   };
 };
 
-const getTicketWidth = (paperSize: PrintingPaperSize) => {
-  if (paperSize === "58MM") return "50mm";
-  if (paperSize === "80MM") return "72mm";
-  if (paperSize === "A5") return "132mm";
-  return "190mm";
-};
-
 export const buildOrderTicketHtml = (
   ticket: OrderTicket,
   paperSize: PrintingPaperSize,
 ) => {
-  const compact = paperSize === "58MM" || paperSize === "80MM";
-  const fontSize = compact ? "12px" : "15px";
+  const profile = resolveReceiptPaperProfile(paperSize);
+  const fontSize = `${profile.fontSizePx}px`;
   const orderLabel = ticket.orderNumber ?? ticket.id.slice(-8);
   const money = (value: number) =>
     `${new Intl.NumberFormat("de-DE", {
@@ -391,7 +385,7 @@ export const buildOrderTicketHtml = (
       : '<div style="border:2px solid #000;padding:7px;margin:0 0 12px;text-align:center;font-size:1.2em;font-weight:800">ASAP / SOFORT</div>';
 
   return [
-    `<div style="box-sizing:border-box;width:${getTicketWidth(paperSize)};padding-right:4mm;font-family:Arial,sans-serif;font-size:${fontSize};color:#000;overflow-wrap:anywhere;word-break:break-word">`,
+    `<div data-paper-profile="${profile.id}" style="box-sizing:border-box;width:${profile.contentWidthMm}mm;padding-right:${profile.marginMm}mm;font-family:Arial,'Noto Sans',sans-serif;font-size:${fontSize};line-height:1.28;color:#000;overflow-wrap:anywhere;word-break:break-word">`,
     fulfillmentBanner,
     '<div style="text-align:center;border-bottom:2px solid #000;padding-bottom:8px;margin-bottom:10px">',
     '<div style="font-size:1.4em;font-weight:700">DeliveryWays</div>',
@@ -476,7 +470,7 @@ export const buildOrderTicketEscPos = (
   ticket: OrderTicket,
   paperSize: Extract<PrintingPaperSize, "58MM" | "80MM">,
 ) => {
-  const columns = paperSize === "58MM" ? 32 : 48;
+  const columns = resolveReceiptPaperProfile(paperSize).columns;
   const orderLabel = ticket.orderNumber ?? ticket.id.slice(-8);
   const money = (value: number) =>
     `${new Intl.NumberFormat("de-DE", {
