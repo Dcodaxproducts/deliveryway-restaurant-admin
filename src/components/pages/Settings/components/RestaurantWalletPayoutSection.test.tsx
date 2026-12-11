@@ -35,7 +35,18 @@ vi.mock("@/hooks/useCurrency", () => ({
 }));
 vi.mock("@/hooks/useRestaurantPaymentManagement", () => ({
   useRestaurantWallet: () => ({
-    data: { currency: "EUR", availablePayoutBalance: 500 },
+    data: {
+      currency: "EUR",
+      availablePayoutBalance: 3781.14,
+      platformHeldAmount: 4059,
+      currentNetAmount: 3781.14,
+      reconciliationDifferenceAmount: 0,
+      restaurantTransactionFeeAmount: 160.05,
+      restaurantTransactionFeesTaxIncluded: false,
+      totalDeductionsAmount: 277.86,
+      serviceFeeAmount: 117.81,
+      serviceFeeTaxIncluded: true,
+    },
     isLoading: false,
     isFetching: false,
     isError: false,
@@ -97,6 +108,28 @@ describe("RestaurantWalletPayoutSection pagination", () => {
     await waitFor(() => {
       expect(screen.getByRole("navigation", { name: "Page 1 of 2" })).toBeTruthy();
     });
+  });
+
+  it("shows the VAT-inclusive service fee and canonical restaurant-paid fees without legacy rows", () => {
+    render(
+      <RestaurantWalletPayoutSection
+        restaurantId="restaurant-1"
+        canRequestPayout
+      />,
+    );
+
+    expect(screen.getByText("metrics.serviceFee")).toBeTruthy();
+    expect(screen.getByText("117.81 EUR")).toBeTruthy();
+    expect(screen.getByText("metrics.transactionFeesTaxExcluded")).toBeTruthy();
+    expect(screen.getByText("160.05 EUR")).toBeTruthy();
+    expect(screen.getByText("277.86 EUR")).toBeTruthy();
+    expect(screen.getAllByText("3781.14 EUR")).toHaveLength(3);
+    expect(screen.queryByText("metrics.commission")).toBeNull();
+    expect(screen.queryByText("metrics.vat")).toBeNull();
+    expect(screen.queryByText("metrics.dueNext")).toBeNull();
+    expect(screen.queryByText("metrics.collectedFee")).toBeNull();
+    expect(screen.queryByText("groups.nextPayoutFee")).toBeNull();
+    expect(screen.getByText("reconciliation")).toBeTruthy();
   });
 
   it("keeps Previous and Next visible and disabled for a single page", () => {

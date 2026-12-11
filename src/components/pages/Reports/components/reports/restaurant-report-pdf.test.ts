@@ -192,14 +192,31 @@ describe("restaurant order report PDF", () => {
 });
 
 describe("report filenames", () => {
-  it("includes a sanitized restaurant name and selected date range", () => {
+  it("includes the shop ID and selected date range", () => {
     expect(
       buildReportFileName({
         restaurantName: "Bäckerei / Mitte",
+        restaurantId: "shop-42",
         reportName: "Order Report",
         period: { fromDate: "2026-11-01", toDate: "2026-11-15" },
       }),
-    ).toBe("backerei-mitte-order-report-2026-11-01_to_2026-11-15.pdf");
+    ).toBe(
+      "backerei-mitte-shop-42-order-report-2026-11-01_to_2026-11-15.pdf",
+    );
+  });
+
+  it("keeps exact selected local dates when ISO boundaries cross UTC dates", () => {
+    const from = new Date(2026, 9, 1, 0, 0, 0, 0).toISOString();
+    const to = new Date(2026, 9, 14, 23, 59, 59, 999).toISOString();
+
+    expect(
+      buildReportFileName({
+        restaurantName: "Shop",
+        restaurantId: "shop-42",
+        reportName: "Order Report",
+        period: { fromDate: from, toDate: to },
+      }),
+    ).toBe("shop-shop-42-order-report-2026-10-01_to_2026-10-14.pdf");
   });
 
   it("uses the download date when a report has no explicit period", () => {
