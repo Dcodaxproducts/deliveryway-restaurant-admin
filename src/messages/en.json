@@ -2991,8 +2991,8 @@
     "saveBranding": "Save branding",
     "walletPayout": {
       "title": "Wallet & payouts",
-      "description": "See what can be paid out now, when the next payout is expected, and how this period contributes.",
-      "currentPeriodDates": "Current billing period: {from} – {to}",
+      "description": "Balances continue across subscription and payout periods. A renewal changes the current-period view; it does not reset the wallet ledger or available payout.",
+      "currentPeriodDates": "Current payout period: {from} – {to}",
       "refresh": "Refresh",
       "loadError": "Unable to load restaurant wallet.",
       "loading": "Loading…",
@@ -3001,22 +3001,24 @@
       "automaticStatus": "Readiness: {status}",
       "automaticReadyTitle": "Automatic payout is ready",
       "automaticReadyDescription": "Eligible payouts can be transferred through {provider}; no manual bank request is needed.",
-      "reconciliation": "Available estimate {available}. Current-period net contribution: {current}. Backend-reported prior/carry-forward contribution: {carry}. Fees, completed or pending payouts, and ledger availability limits can reduce the amount available; these components are not a client-calculated equation.",
+      "reconciliation": "Current net {current} includes total deductions of {deductions}; API reconciliation difference: {difference}. Available payout is {available} after ledger and eligibility limits.",
       "groups": {
         "allPeriods": "Balance across all periods",
         "allPeriodsSubtitle": "Persistent wallet totals; these values do not reset when a subscription renews.",
-        "currentPeriod": "Current billing period",
-        "currentPeriodSubtitle": "Successful-order activity inside the displayed billing dates.",
+        "currentPeriod": "Current payout period",
+        "currentPeriodSubtitle": "Successful-order activity and deductions inside the displayed payout dates.",
         "nextPayoutFee": "Next payout & monthly fee",
-        "nextPayoutFeeSubtitle": "Estimated payout timing, provider readiness, and monthly-fee collection progress."
+        "nextPayoutFeeSubtitle": "Estimated payout timing, provider readiness, and monthly-fee collection progress.",
+        "nextPayout": "Next payout",
+        "nextPayoutSubtitle": "Estimated payout timing and provider readiness."
       },
       "metrics": {
         "available": "Available payout",
         "ledger": "Ledger balance",
         "carryForward": "Carry-forward",
         "orders": "Successful orders",
-        "platformHeld": "Collected online",
-        "directCollected": "Collected by you",
+        "platformHeld": "Platform-held",
+        "directCollected": "Direct / non-platform",
         "commission": "Service fee",
         "vat": "Tax on fees ({rate}%)",
         "netContribution": "Current-period net",
@@ -3026,13 +3028,19 @@
         "configuredFee": "Configured monthly fee",
         "collectedFee": "Collected this month",
         "dueNext": "Fee at next payout",
-        "outstandingFee": "Outstanding fee"
+        "outstandingFee": "Outstanding fee",
+        "currentNet": "Current net",
+        "transactionFees": "Restaurant-paid transaction fees",
+        "transactionFeesTaxIncluded": "Restaurant-paid transaction fees (tax included)",
+        "transactionFeesTaxExcluded": "Restaurant-paid transaction fees (tax excluded)",
+        "totalDeductions": "Total deductions",
+        "serviceFee": "Service fee (including 19% VAT)"
       },
       "hints": {
         "available": "Estimated amount currently available for payout across all periods.",
         "ledger": "Accounting ledger balance before availability rules and pending payout effects.",
         "carryForward": "Prior/carry-forward contribution reported by the backend. It is not derived from the available balance.",
-        "orders": "Gross value of successful orders in this billing period.",
+        "orders": "Gross value of successful orders in this payout period.",
         "platformHeld": "Money collected by DeliveryWays or a connected platform and held toward restaurant payout.",
         "directCollected": "Orders paid directly to the restaurant, such as cash/COD. This is order revenue but is not platform-held payout money.",
         "commission": "Plan commission charged on eligible successful orders.",
@@ -3043,7 +3051,11 @@
         "configuredFee": "Monthly subscription fee configured for the active plan.",
         "collectedFee": "Collected this month. Scheduled to date: {scheduled}.",
         "dueNext": "Monthly fee amount expected to be deducted at the next regular payout.",
-        "outstandingFee": "Remaining monthly fee not yet collected this month."
+        "outstandingFee": "Remaining monthly fee not yet collected this month.",
+        "currentNet": "API-calculated payout after all displayed deductions and payout adjustments.",
+        "transactionFees": "Canonical API total of transaction fees paid by the restaurant; customer-paid fees are excluded.",
+        "totalDeductions": "Canonical API total of deductions already reflected in the current-period net.",
+        "serviceFee": "€99 net service fee plus 19% VAT, deducted once as €117.81."
       },
       "customerExposure": {
         "title": "Customer wallet exposure",
@@ -3118,7 +3130,8 @@
         "title": "Accounting details",
         "show": "Show details",
         "hide": "Hide details"
-      }
+      },
+      "reconciliationUnavailable": "Current net, total deductions, or reconciliation difference is not available from the API, so no reconciliation is shown."
     },
     "announcementBar": "Announcement bar",
     "announcementBarDescription": "Show a short coupon or deal message at the top of the storefront.",

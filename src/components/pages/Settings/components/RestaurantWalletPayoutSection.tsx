@@ -35,6 +35,7 @@ import {
   getApprovedPayoutProviders,
   getDirectCollectedAmount,
   getWalletReconciliation,
+  hasCompleteWalletReconciliation,
 } from "./wallet-payout.helpers";
 
 const formGroupClassName = "space-y-1.5";
@@ -195,11 +196,11 @@ export function RestaurantWalletPayoutSection({
             <p className="max-w-3xl text-sm leading-6 text-gray">
               {t("description")}
             </p>
-            {wallet?.billingPeriod ? (
+            {wallet?.payoutPeriod ? (
               <p className="text-xs font-medium text-gray">
                 {t("currentPeriodDates", {
-                  from: date(wallet.billingPeriod.from),
-                  to: date(wallet.billingPeriod.to),
+                  from: date(wallet.payoutPeriod.from),
+                  to: date(wallet.payoutPeriod.to),
                 })}
               </p>
             ) : null}
@@ -266,9 +267,9 @@ export function RestaurantWalletPayoutSection({
           />
           <Metric
             icon={<Banknote size={18} />}
-            label={t("metrics.netContribution")}
+            label={t("metrics.currentNet")}
             value={money(reconciliation.currentPeriod.amount)}
-            hint={t("hints.netContribution")}
+            hint={t("hints.currentNet")}
             strong
           />
         </section>
@@ -298,7 +299,8 @@ export function RestaurantWalletPayoutSection({
               [
                 t("metrics.platformHeld"),
                 money(
-                  wallet?.platformCollectedAmount ??
+                  wallet?.platformHeldAmount ??
+                    wallet?.platformCollectedAmount ??
                     wallet?.grossCollectedAmount,
                 ),
                 t("hints.platformHeld"),
@@ -309,24 +311,25 @@ export function RestaurantWalletPayoutSection({
                 t("hints.directCollected"),
               ],
               [
-                t("metrics.commission"),
-                money(wallet?.commissionLiabilityAmount),
-                t("hints.commission"),
+                t("metrics.serviceFee"),
+                money(wallet?.serviceFeeAmount),
+                t("hints.serviceFee"),
               ],
               [
-                t("metrics.vat", {
-                  rate:
-                    wallet?.vatPercentage ??
-                    wallet?.activePlan?.vatPercentage ??
-                    0,
-                }),
-                money(wallet?.vatAmount),
-                t("hints.vat"),
+                t(
+                  wallet?.restaurantTransactionFeesTaxIncluded === true
+                    ? "metrics.transactionFeesTaxIncluded"
+                    : wallet?.restaurantTransactionFeesTaxIncluded === false
+                      ? "metrics.transactionFeesTaxExcluded"
+                      : "metrics.transactionFees",
+                ),
+                money(wallet?.restaurantTransactionFeeAmount),
+                t("hints.transactionFees"),
               ],
               [
-                t("metrics.dueNext"),
-                money(wallet?.monthlyFeeDueNextPayoutAmount),
-                t("hints.dueNext"),
+                t("metrics.totalDeductions"),
+                money(wallet?.totalDeductionsAmount),
+                t("hints.totalDeductions"),
               ],
             ].map(([label, value, explanation]) => (
               <div
@@ -368,22 +371,20 @@ export function RestaurantWalletPayoutSection({
                 hint={t("hints.ledger")}
               />
               <Metric
-                label={t("metrics.carryForward")}
-                value={money(reconciliation.carryForward.amount)}
-                hint={t("hints.carryForward")}
-              />
-              <Metric
-                label={t("metrics.outstandingFee")}
-                value={money(wallet?.monthlyFeeOutstandingAmount)}
-                hint={t("hints.outstandingFee")}
+                label={t("metrics.currentNet")}
+                value={money(reconciliation.currentPeriod.amount)}
+                hint={t("hints.currentNet")}
               />
             </WalletGroup>
             <p className="rounded-xl bg-primary/5 px-4 py-3 text-xs leading-5 text-gray-700">
-              {t("reconciliation", {
-                carry: money(reconciliation.carryForward.amount),
-                current: money(reconciliation.currentPeriod.amount),
-                available: money(reconciliation.available),
-              })}
+              {hasCompleteWalletReconciliation(wallet)
+                ? t("reconciliation", {
+                    current: money(reconciliation.currentPeriod.amount),
+                    available: money(reconciliation.available),
+                    deductions: money(wallet?.totalDeductionsAmount),
+                    difference: money(wallet?.reconciliationDifferenceAmount),
+                  })
+                : t("reconciliationUnavailable")}
             </p>
             <section
               className="rounded-xl border border-amber-200 bg-amber-50/70 p-4"
