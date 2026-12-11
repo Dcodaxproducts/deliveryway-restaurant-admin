@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
   discoverLocalPrinters,
+  isCp858Safe,
   printLocalOrderTicket,
   printLocalTestTicket,
 } from "@/lib/local-printer";
@@ -183,6 +184,40 @@ describe("local printer bridge", () => {
         }),
       ],
     );
+  });
+
+  it.each([
+    ["Arabic", "مرحبا"],
+    ["CJK", "中文套餐"],
+    ["emoji", "Pizza 🍕"],
+  ])("routes unsupported %s ESC/POS text through pixel HTML", async (_, name) => {
+    qzMocks.create.mockReturnValue({ printer: "Kitchen USB" });
+    qzMocks.print.mockResolvedValue(undefined);
+
+    await printLocalOrderTicket({
+      printerName: "Kitchen USB",
+      paperSize: "80MM",
+      printMode: "ESC_POS",
+      ticket: {
+        id: "order-unicode",
+        customerName: name,
+        items: [{ name, quantity: 1, modifiers: [] }],
+      },
+    });
+
+    expect(qzMocks.create).toHaveBeenCalledWith(
+      "Kitchen USB",
+      expect.objectContaining({ units: "mm", margins: 4 }),
+    );
+    expect(qzMocks.print).toHaveBeenCalledWith(
+      { printer: "Kitchen USB" },
+      [expect.objectContaining({ type: "pixel", format: "html" })],
+    );
+  });
+
+  it("accepts CP858 diacritics but rejects unsupported scripts", () => {
+    expect(isCp858Safe("Jörg Weiß – Döner".replace("–", "-"))).toBe(true);
+    expect(isCp858Safe("مرحبا 中文 🍕")).toBe(false);
   });
 
   it("rejects ESC/POS mode for sheet paper", async () => {

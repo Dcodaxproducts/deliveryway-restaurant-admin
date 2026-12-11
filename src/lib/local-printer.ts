@@ -14,6 +14,20 @@ import { resolveReceiptPaperProfile } from "@/lib/receipt-paper-profile";
 const QZ_UNAVAILABLE_MESSAGE =
   "QZ Tray is not running. Install or start QZ Tray on this computer, then try again.";
 
+const CP858_EXTENDED_CHARACTERS =
+  "ÇüéâäàåçêëèïîìÄÅÉæÆôöòûùÿÖÜø£Ø×ƒáíóúñÑªº¿®¬½¼¡«»ÁÂÀ©¢¥ãÃ¤ðÐÊËÈÍÎÏÔÒõÕµþÞÚÛÙýÝ¯´­±‗¾¶§÷¸°¨·¹³²■€ß";
+const CP858_SAFE_CHARACTERS = new Set(
+  Array.from(
+    `${Array.from({ length: 95 }, (_, index) => String.fromCharCode(index + 32)).join("")}\n\r\t${CP858_EXTENDED_CHARACTERS}`,
+  ),
+);
+
+export const isCp858Safe = (value: string) =>
+  Array.from(value).every(
+    (character) =>
+      character.charCodeAt(0) < 32 || CP858_SAFE_CHARACTERS.has(character),
+  );
+
 const configureQzSecurity = (qz: typeof import("qz-tray")) => {
   qz.security.setCertificatePromise(getQzCertificate);
   qz.security.setSignatureAlgorithm("SHA512");
@@ -163,23 +177,29 @@ export const printLocalOrderTicket = async ({
   }
 
   const qz = await connectToQzTray();
+  let rawTicket: string | undefined;
+  if (printMode === "ESC_POS") {
+    assertEscPosPaper(paperSize);
+    rawTicket = buildOrderTicketEscPos(ticket, paperSize);
+  }
+  const effectivePrintMode: PrintingMode =
+    rawTicket && !isCp858Safe(rawTicket) ? "PIXEL_HTML" : printMode;
   const config = qz.configs.create(
     selectedPrinter,
     createPrintOptions(
       paperSize,
       `DeliveryWays order ${ticket.orderNumber ?? ticket.id}`,
-      printMode,
+      effectivePrintMode,
     ),
   );
 
-  if (printMode === "ESC_POS") {
-    assertEscPosPaper(paperSize);
+  if (effectivePrintMode === "ESC_POS" && rawTicket) {
     await qz.print(config, [
       {
         type: "raw",
         format: "command",
         flavor: "plain",
-        data: buildOrderTicketEscPos(ticket, paperSize),
+        data: rawTicket,
       },
     ]);
     return;

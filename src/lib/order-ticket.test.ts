@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   buildOrderTicketEscPos,
   buildOrderTicketHtml,
+  getEscPosDisplayWidth,
   normalizeOrderTicket,
 } from "@/lib/order-ticket";
 
@@ -260,15 +261,16 @@ describe("order ticket", () => {
   });
 
   it.each([
-    ["A4", "190mm", "10mm"],
-    ["A5", "132mm", "8mm"],
-    ["80MM", "72mm", "4mm"],
-    ["58MM", "50mm", "4mm"],
-  ] as const)("renders %s content width", (paperSize, width, margin) => {
+    ["A4", "190mm"],
+    ["A5", "132mm"],
+    ["80MM", "72mm"],
+    ["58MM", "50mm"],
+  ] as const)("renders %s content width", (paperSize, width) => {
     const html = buildOrderTicketHtml({ id: "order-1", items: [] }, paperSize);
 
     expect(html).toContain(`width:${width}`);
-    expect(html).toContain(`padding-right:${margin}`);
+    expect(html).toContain(`width:${width};margin:0;padding:0`);
+    expect(html).not.toContain("padding-right:");
     expect(html).toContain("overflow-wrap:anywhere");
   });
   it.each(["58MM", "80MM"] as const)(
@@ -339,6 +341,12 @@ describe("order ticket", () => {
 });
 
 describe("buildOrderTicketEscPos", () => {
+  it("measures graphemes and wide glyphs by display width", () => {
+    expect(getEscPosDisplayWidth("e\u0301")).toBe(1);
+    expect(getEscPosDisplayWidth("中文")).toBe(4);
+    expect(getEscPosDisplayWidth("👨‍👩‍👧‍👦")).toBe(2);
+  });
+
   it("builds a complete 58 mm native ticket", () => {
     const output = buildOrderTicketEscPos(
       {
