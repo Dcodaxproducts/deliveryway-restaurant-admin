@@ -3034,7 +3034,10 @@
         "transactionFeesTaxIncluded": "Restaurant-paid transaction fees (tax included)",
         "transactionFeesTaxExcluded": "Restaurant-paid transaction fees (tax excluded)",
         "totalDeductions": "Total deductions",
-        "serviceFee": "Service fee (including 19% VAT)"
+        "serviceFee": "Service fee",
+        "serviceFeeTaxIncluded": "Service fee (tax included)",
+        "serviceFeeTaxIncludedAtRate": "Service fee (including {rate}% VAT)",
+        "serviceFeeTaxExcluded": "Service fee (tax excluded)"
       },
       "hints": {
         "available": "Estimated amount currently available for payout across all periods.",
@@ -3045,7 +3048,7 @@
         "directCollected": "Orders paid directly to the restaurant, such as cash/COD. This is order revenue but is not platform-held payout money.",
         "commission": "Plan commission charged on eligible successful orders.",
         "vat": "VAT charged on platform fees/commission, not VAT on the restaurant’s full order revenue.",
-        "netContribution": "API-calculated amount this billing period adds to the persistent payout balance.",
+        "netContribution": "API-calculated amount this payout period adds to the persistent payout balance.",
         "payoutEstimate": "Current available balance; the final transfer can change before processing.",
         "cadence": "Configured payout cadence: {cadence}.",
         "configuredFee": "Monthly subscription fee configured for the active plan.",
@@ -3055,7 +3058,7 @@
         "currentNet": "API-calculated payout after all displayed deductions and payout adjustments.",
         "transactionFees": "Canonical API total of transaction fees paid by the restaurant; customer-paid fees are excluded.",
         "totalDeductions": "Canonical API total of deductions already reflected in the current-period net.",
-        "serviceFee": "€99 net service fee plus 19% VAT, deducted once as €117.81."
+        "serviceFee": "Canonical API service-fee total; the label states whether tax is included."
       },
       "customerExposure": {
         "title": "Customer wallet exposure",

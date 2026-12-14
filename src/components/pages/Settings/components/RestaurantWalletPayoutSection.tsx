@@ -311,7 +311,20 @@ export function RestaurantWalletPayoutSection({
                 t("hints.directCollected"),
               ],
               [
-                t("metrics.serviceFee"),
+                t(
+                  wallet?.serviceFeeTaxIncluded === true &&
+                    wallet.serviceFeeTaxRatePercentage !== null &&
+                    wallet.serviceFeeTaxRatePercentage !== undefined
+                    ? "metrics.serviceFeeTaxIncludedAtRate"
+                    : wallet?.serviceFeeTaxIncluded === true
+                      ? "metrics.serviceFeeTaxIncluded"
+                      : wallet?.serviceFeeTaxIncluded === false
+                        ? "metrics.serviceFeeTaxExcluded"
+                        : "metrics.serviceFee",
+                  {
+                    rate: wallet?.serviceFeeTaxRatePercentage ?? 0,
+                  },
+                ),
                 money(wallet?.serviceFeeAmount),
                 t("hints.serviceFee"),
               ],

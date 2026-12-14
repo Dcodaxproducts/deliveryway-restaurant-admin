@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 
 import {
   buildFinancialDetailRows,
@@ -192,6 +192,12 @@ describe("restaurant order report PDF", () => {
 });
 
 describe("report filenames", () => {
+  const originalTimezone = process.env.TZ;
+
+  afterEach(() => {
+    process.env.TZ = originalTimezone;
+  });
+
   it("includes the shop ID and selected date range", () => {
     expect(
       buildReportFileName({
@@ -217,6 +223,39 @@ describe("report filenames", () => {
         period: { fromDate: from, toDate: to },
       }),
     ).toBe("shop-shop-42-order-report-2026-10-01_to_2026-10-14.pdf");
+  });
+
+  it.each([
+    ["Pacific/Kiritimati", "positive UTC offset"],
+    ["America/Adak", "negative UTC offset"],
+  ])(
+    "keeps selected local dates in a %s timezone (%s)",
+    (timezone) => {
+      process.env.TZ = timezone;
+      const from = new Date(2026, 9, 1, 0, 0, 0, 0).toISOString();
+      const to = new Date(2026, 9, 14, 23, 59, 59, 999).toISOString();
+
+      expect(
+        buildReportFileName({
+          restaurantName: "Shop",
+          restaurantId: "shop-42",
+          reportName: "Order Report",
+          period: { fromDate: from, toDate: to },
+        }),
+      ).toBe("shop-shop-42-order-report-2026-10-01_to_2026-10-14.pdf");
+    },
+  );
+
+  it("falls back safely for an invalid shop ID and impossible selected dates", () => {
+    expect(
+      buildReportFileName({
+        restaurantName: "Shop",
+        restaurantId: "../..",
+        reportName: "Order Report",
+        period: { fromDate: "not-a-date", toDate: "2026-02-31" },
+        now: new Date("2026-11-16T10:00:00.000Z"),
+      }),
+    ).toBe("shop-shop-unknown-order-report-2026-11-16.pdf");
   });
 
   it("uses the download date when a report has no explicit period", () => {

@@ -58,6 +58,7 @@ vi.mock("@/hooks/useRestaurantPaymentManagement", () => ({
       totalDeductionsAmount: 277.86,
       serviceFeeAmount: 117.81,
       serviceFeeTaxIncluded: true,
+      serviceFeeTaxRatePercentage: 19,
     },
     isLoading: false,
     isFetching: false,
@@ -151,7 +152,9 @@ describe("RestaurantWalletPayoutSection pagination", () => {
       />,
     );
 
-    expect(screen.getByText("metrics.serviceFee")).toBeTruthy();
+    expect(
+      screen.getByText("metrics.serviceFeeTaxIncludedAtRate"),
+    ).toBeTruthy();
     expect(screen.getByText("117.81 EUR")).toBeTruthy();
     expect(screen.getByText("metrics.transactionFeesTaxExcluded")).toBeTruthy();
     expect(screen.getByText("160.05 EUR")).toBeTruthy();

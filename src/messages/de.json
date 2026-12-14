@@ -3034,7 +3034,10 @@
         "transactionFeesTaxIncluded": "Vom Restaurant gezahlte Transaktionsgebühren (inkl. MwSt.)",
         "transactionFeesTaxExcluded": "Vom Restaurant gezahlte Transaktionsgebühren (ohne MwSt.)",
         "totalDeductions": "Gesamtabzüge",
-        "serviceFee": "Servicegebühr (einschließlich 19 % MwSt.)"
+        "serviceFee": "Servicegebühr",
+        "serviceFeeTaxIncluded": "Servicegebühr (inkl. MwSt.)",
+        "serviceFeeTaxIncludedAtRate": "Servicegebühr (inkl. {rate} % MwSt.)",
+        "serviceFeeTaxExcluded": "Servicegebühr (ohne MwSt.)"
       },
       "hints": {
         "available": "Geschätzter, derzeit über alle Zeiträume zur Auszahlung verfügbarer Betrag.",
@@ -3055,7 +3058,7 @@
         "currentNet": "Von der API berechnete Auszahlung nach allen angezeigten Abzügen und Auszahlungsanpassungen.",
         "transactionFees": "Kanonische API-Summe der vom Restaurant gezahlten Transaktionsgebühren; kundenseitig gezahlte Gebühren sind ausgeschlossen.",
         "totalDeductions": "Kanonische API-Summe der Abzüge, die bereits im aktuellen Netto enthalten sind.",
-        "serviceFee": "99 € Netto-Servicegebühr zuzüglich 19 % MwSt.; einmalig als 117,81 € abgezogen."
+        "serviceFee": "Kanonische API-Gesamtsumme der Servicegebühr; das Label gibt an, ob die Steuer enthalten ist."
       },
       "customerExposure": {
         "title": "Kunden-Wallet-Verbindlichkeit",

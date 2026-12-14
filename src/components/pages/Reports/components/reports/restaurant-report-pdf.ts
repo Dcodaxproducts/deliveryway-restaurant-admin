@@ -103,7 +103,18 @@ export const buildReportFileName = ({
 }) => {
   const toLocalDatePart = (value?: string) => {
     if (!value) return undefined;
-    if (/^\d{4}-\d{2}-\d{2}$/.test(value)) return value;
+    if (/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+      const [year, month, day] = value.split("-").map(Number);
+      const candidate = new Date(Date.UTC(year, month - 1, day));
+      if (
+        candidate.getUTCFullYear() === year &&
+        candidate.getUTCMonth() === month - 1 &&
+        candidate.getUTCDate() === day
+      ) {
+        return value;
+      }
+      return undefined;
+    }
 
     const date = new Date(value);
     if (Number.isNaN(date.getTime())) return undefined;
@@ -121,9 +132,13 @@ export const buildReportFileName = ({
         ? fromDate
         : `${fromDate}_to_${toDate}`
       : fromDate ?? toDate ?? now.toISOString().slice(0, 10);
+  const safeRestaurantId =
+    restaurantId === null || restaurantId === undefined
+      ? undefined
+      : sanitizeFileName(restaurantId) || "shop-unknown";
   const baseName = [
     restaurantName || "restaurant",
-    restaurantId,
+    safeRestaurantId,
     reportName,
     datePart,
   ]
