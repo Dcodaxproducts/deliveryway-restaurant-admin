@@ -9,9 +9,24 @@ import {
   type PrintingMode,
   type PrintingPaperSize,
 } from "@/services/printing";
+import { resolveReceiptPaperProfile } from "@/lib/receipt-paper-profile";
 
 const QZ_UNAVAILABLE_MESSAGE =
   "QZ Tray is not running. Install or start QZ Tray on this computer, then try again.";
+
+const CP858_EXTENDED_CHARACTERS =
+  "ÇüéâäàåçêëèïîìÄÅÉæÆôöòûùÿÖÜø£Ø×ƒáíóúñÑªº¿®¬½¼¡«»ÁÂÀ©¢¥ãÃ¤ðÐÊËÈÍÎÏÔÒõÕµþÞÚÛÙýÝ¯´­±‗¾¶§÷¸°¨·¹³²■€ß";
+const CP858_SAFE_CHARACTERS = new Set(
+  Array.from(
+    `${Array.from({ length: 95 }, (_, index) => String.fromCharCode(index + 32)).join("")}\n\r\t${CP858_EXTENDED_CHARACTERS}`,
+  ),
+);
+
+export const isCp858Safe = (value: string) =>
+  Array.from(value).every(
+    (character) =>
+      character.charCodeAt(0) < 32 || CP858_SAFE_CHARACTERS.has(character),
+  );
 
 const configureQzSecurity = (qz: typeof import("qz-tray")) => {
   qz.security.setCertificatePromise(getQzCertificate);
@@ -51,35 +66,27 @@ const connectToQzTray = async () => {
   }
 };
 
-const paperOptions: Record<PrintingPaperSize, { width: number; height?: number }> = {
-  A4: { width: 210, height: 297 },
-  A5: { width: 148, height: 210 },
-  "80MM": { width: 80 },
-  "58MM": { width: 58 },
-};
-
-const paperMargins: Record<PrintingPaperSize, number> = {
-  A4: 10,
-  A5: 8,
-  "80MM": 4,
-  "58MM": 4,
-};
-
 const createPrintOptions = (
   paperSize: PrintingPaperSize,
   jobName: string,
   printMode: PrintingMode,
-) => ({
-  jobName,
-  ...(printMode === "ESC_POS"
-    ? { encoding: "CP858" }
-    : {
-        units: "mm" as const,
-        size: paperOptions[paperSize],
-        margins: paperMargins[paperSize],
-        scaleContent: false,
-      }),
-});
+) => {
+  const profile = resolveReceiptPaperProfile(paperSize);
+  return {
+    jobName,
+    ...(printMode === "ESC_POS"
+      ? { encoding: "CP858" }
+      : {
+          units: "mm" as const,
+          size: {
+            width: profile.paperWidthMm,
+            ...(profile.paperHeightMm ? { height: profile.paperHeightMm } : {}),
+          },
+          margins: profile.marginMm,
+          scaleContent: false,
+        }),
+  };
+};
 
 function assertEscPosPaper(
   paperSize: PrintingPaperSize,
@@ -170,23 +177,29 @@ export const printLocalOrderTicket = async ({
   }
 
   const qz = await connectToQzTray();
+  let rawTicket: string | undefined;
+  if (printMode === "ESC_POS") {
+    assertEscPosPaper(paperSize);
+    rawTicket = buildOrderTicketEscPos(ticket, paperSize);
+  }
+  const effectivePrintMode: PrintingMode =
+    rawTicket && !isCp858Safe(rawTicket) ? "PIXEL_HTML" : printMode;
   const config = qz.configs.create(
     selectedPrinter,
     createPrintOptions(
       paperSize,
       `DeliveryWays order ${ticket.orderNumber ?? ticket.id}`,
-      printMode,
+      effectivePrintMode,
     ),
   );
 
-  if (printMode === "ESC_POS") {
-    assertEscPosPaper(paperSize);
+  if (effectivePrintMode === "ESC_POS" && rawTicket) {
     await qz.print(config, [
       {
         type: "raw",
         format: "command",
         flavor: "plain",
-        data: buildOrderTicketEscPos(ticket, paperSize),
+        data: rawTicket,
       },
     ]);
     return;

@@ -1,6 +1,7 @@
 import { resolveAppliedOrderCoupon } from "@/lib/order-discount";
 import { resolveOrderDealDisplayName } from "@/lib/order-deal-name";
 import type { PrintingPaperSize } from "@/services/printing";
+import { resolveReceiptPaperProfile } from "@/lib/receipt-paper-profile";
 
 type TicketModifier = {
   name: string;
@@ -288,19 +289,12 @@ export const normalizeOrderTicket = (value: unknown): OrderTicket => {
   };
 };
 
-const getTicketWidth = (paperSize: PrintingPaperSize) => {
-  if (paperSize === "58MM") return "50mm";
-  if (paperSize === "80MM") return "72mm";
-  if (paperSize === "A5") return "132mm";
-  return "190mm";
-};
-
 export const buildOrderTicketHtml = (
   ticket: OrderTicket,
   paperSize: PrintingPaperSize,
 ) => {
-  const compact = paperSize === "58MM" || paperSize === "80MM";
-  const fontSize = compact ? "12px" : "15px";
+  const profile = resolveReceiptPaperProfile(paperSize);
+  const fontSize = `${profile.fontSizePx}px`;
   const orderLabel = ticket.orderNumber ?? ticket.id.slice(-8);
   const money = (value: number) =>
     `${new Intl.NumberFormat("de-DE", {
@@ -391,7 +385,7 @@ export const buildOrderTicketHtml = (
       : '<div style="border:2px solid #000;padding:7px;margin:0 0 12px;text-align:center;font-size:1.2em;font-weight:800">ASAP / SOFORT</div>';
 
   return [
-    `<div style="box-sizing:border-box;width:${getTicketWidth(paperSize)};padding-right:4mm;font-family:Arial,sans-serif;font-size:${fontSize};color:#000;overflow-wrap:anywhere;word-break:break-word">`,
+    `<div data-paper-profile="${profile.id}" style="box-sizing:border-box;width:${profile.contentWidthMm}mm;margin:0;padding:0;font-family:Arial,'Noto Sans',sans-serif;font-size:${fontSize};line-height:1.28;color:#000;overflow-wrap:anywhere;word-break:break-word">`,
     fulfillmentBanner,
     '<div style="text-align:center;border-bottom:2px solid #000;padding-bottom:8px;margin-bottom:10px">',
     '<div style="font-size:1.4em;font-weight:700">DeliveryWays</div>',
@@ -435,28 +429,58 @@ export const buildOrderTicketHtml = (
 const ESC = "\x1b";
 const GS = "\x1d";
 
+const graphemes = (value: string) =>
+  Array.from(
+    new Intl.Segmenter(undefined, { granularity: "grapheme" }).segment(value),
+    ({ segment }) => segment,
+  );
+
+const isWideGrapheme = (value: string) =>
+  /[\u1100-\u115f\u2329\u232a\u2e80-\ua4cf\uac00-\ud7a3\uf900-\ufaff\ufe10-\ufe19\ufe30-\ufe6f\uff00-\uff60\uffe0-\uffe6]|\p{Extended_Pictographic}/u.test(
+    value,
+  );
+
+export const getEscPosDisplayWidth = (value: string) =>
+  graphemes(value).reduce(
+    (width, grapheme) => width + (isWideGrapheme(grapheme) ? 2 : 1),
+    0,
+  );
+
+const splitByDisplayWidth = (value: string, columns: number) => {
+  const chunks: string[] = [];
+  let chunk = "";
+  let width = 0;
+  for (const grapheme of graphemes(value)) {
+    const graphemeWidth = isWideGrapheme(grapheme) ? 2 : 1;
+    if (chunk && width + graphemeWidth > columns) {
+      chunks.push(chunk);
+      chunk = "";
+      width = 0;
+    }
+    chunk += grapheme;
+    width += graphemeWidth;
+  }
+  if (chunk) chunks.push(chunk);
+  return chunks;
+};
+
 const wrapText = (value: string, columns: number) => {
   const words = value.trim().split(/\s+/).filter(Boolean);
   const lines: string[] = [];
   let line = "";
 
   for (const word of words) {
-    if (word.length > columns) {
-      if (line) {
-        lines.push(line);
-        line = "";
-      }
-      for (let index = 0; index < word.length; index += columns) {
-        lines.push(word.slice(index, index + columns));
-      }
+    if (getEscPosDisplayWidth(word) > columns) {
+      if (line) lines.push(line);
+      lines.push(...splitByDisplayWidth(word, columns));
+      line = "";
       continue;
     }
-
     const candidate = line ? `${line} ${word}` : word;
-    if (candidate.length <= columns) {
+    if (getEscPosDisplayWidth(candidate) <= columns) {
       line = candidate;
     } else {
-      lines.push(line);
+      if (line) lines.push(line);
       line = word;
     }
   }
@@ -466,7 +490,8 @@ const wrapText = (value: string, columns: number) => {
 };
 
 const formatEscPosAmount = (label: string, value: string, columns: number) => {
-  const spacing = columns - label.length - value.length;
+  const spacing =
+    columns - getEscPosDisplayWidth(label) - getEscPosDisplayWidth(value);
   return spacing > 0
     ? `${label}${" ".repeat(spacing)}${value}`
     : `${label}\n${value.padStart(columns)}`;
@@ -476,7 +501,7 @@ export const buildOrderTicketEscPos = (
   ticket: OrderTicket,
   paperSize: Extract<PrintingPaperSize, "58MM" | "80MM">,
 ) => {
-  const columns = paperSize === "58MM" ? 32 : 48;
+  const columns = resolveReceiptPaperProfile(paperSize).columns;
   const orderLabel = ticket.orderNumber ?? ticket.id.slice(-8);
   const money = (value: number) =>
     `${new Intl.NumberFormat("de-DE", {
