@@ -325,7 +325,7 @@ export function RestaurantWalletPayoutSection({
                     rate: wallet?.serviceFeeTaxRatePercentage ?? 0,
                   },
                 ),
-                money(wallet?.serviceFeeAmount),
+                money(wallet?.serviceFeeDeductedAmount),
                 t("hints.serviceFee"),
               ],
               [
