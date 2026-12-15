@@ -17,6 +17,22 @@ const payoutCalls: Array<{
   limit: number;
 }> = [];
 let totalPages = 2;
+const defaultWallet = {
+  currency: "EUR",
+  availablePayoutBalance: 3781.14,
+  platformHeldAmount: 4059,
+  currentNetAmount: 3781.14,
+  reconciliationDifferenceAmount: 0,
+  restaurantTransactionFeeAmount: 160.05,
+  restaurantTransactionFeesTaxIncluded: false,
+  totalDeductionsAmount: 207.35,
+  serviceFeeAmount: 189.21,
+  serviceFeeDeductedNetAmount: 39.75,
+  serviceFeeDeductedAmount: 47.3,
+  serviceFeeTaxIncluded: true,
+  serviceFeeTaxRatePercentage: 19,
+};
+let walletData: Partial<typeof defaultWallet> = { ...defaultWallet };
 const request = {
   id: "payout-1",
   amount: 100,
@@ -24,6 +40,7 @@ const request = {
   status: "REQUESTED",
   bankDetails: { bankName: "Test Bank" },
 };
+let payoutRows = [request];
 
 vi.mock("next-intl", () => ({
   useLocale: () => "en",
@@ -47,19 +64,7 @@ vi.mock("@/hooks/useCurrency", () => ({
 }));
 vi.mock("@/hooks/useRestaurantPaymentManagement", () => ({
   useRestaurantWallet: () => ({
-    data: {
-      currency: "EUR",
-      availablePayoutBalance: 3781.14,
-      platformHeldAmount: 4059,
-      currentNetAmount: 3781.14,
-      reconciliationDifferenceAmount: 0,
-      restaurantTransactionFeeAmount: 160.05,
-      restaurantTransactionFeesTaxIncluded: false,
-      totalDeductionsAmount: 277.86,
-      serviceFeeAmount: 117.81,
-      serviceFeeTaxIncluded: true,
-      serviceFeeTaxRatePercentage: 19,
-    },
+    data: walletData,
     isLoading: false,
     isFetching: false,
     isError: false,
@@ -73,7 +78,7 @@ vi.mock("@/hooks/useRestaurantPaymentManagement", () => ({
     payoutCalls.push({ restaurantId, page, limit });
     return {
       data: {
-        data: page === 1 ? [request] : [],
+        data: page === 1 ? payoutRows : [],
         meta: { page, totalPages },
       },
       isLoading: false,
@@ -100,6 +105,8 @@ describe("RestaurantWalletPayoutSection pagination", () => {
   beforeEach(() => {
     payoutCalls.length = 0;
     totalPages = 2;
+    walletData = { ...defaultWallet };
+    payoutRows = [request];
   });
 
   it("prioritizes payout, next date and period net with details disclosed separately", () => {
@@ -155,10 +162,11 @@ describe("RestaurantWalletPayoutSection pagination", () => {
     expect(
       screen.getByText("metrics.serviceFeeTaxIncludedAtRate"),
     ).toBeTruthy();
-    expect(screen.getByText("117.81 EUR")).toBeTruthy();
+    expect(screen.getByText("47.3 EUR")).toBeTruthy();
+    expect(screen.queryByText("189.21 EUR")).toBeNull();
     expect(screen.getByText("metrics.transactionFeesTaxExcluded")).toBeTruthy();
     expect(screen.getByText("160.05 EUR")).toBeTruthy();
-    expect(screen.getByText("277.86 EUR")).toBeTruthy();
+    expect(screen.getByText("207.35 EUR")).toBeTruthy();
     expect(screen.getAllByText("3781.14 EUR")).toHaveLength(3);
     expect(screen.queryByText("metrics.commission")).toBeNull();
     expect(screen.queryByText("metrics.vat")).toBeNull();
@@ -166,6 +174,66 @@ describe("RestaurantWalletPayoutSection pagination", () => {
     expect(screen.queryByText("metrics.collectedFee")).toBeNull();
     expect(screen.queryByText("groups.nextPayoutFee")).toBeNull();
     expect(screen.getByText("reconciliation")).toBeTruthy();
+  });
+
+  it("renders canonical zero and missing fees without substituting the configured fee", () => {
+    walletData = {
+      ...defaultWallet,
+      serviceFeeDeductedNetAmount: 0,
+      serviceFeeDeductedAmount: 0,
+    };
+    const { rerender } = render(
+      <RestaurantWalletPayoutSection
+        restaurantId="restaurant-1"
+        canRequestPayout
+      />,
+    );
+
+    expect(screen.getByText("0 EUR")).toBeTruthy();
+    expect(screen.queryByText("189.21 EUR")).toBeNull();
+
+    walletData = {
+      ...defaultWallet,
+      serviceFeeDeductedNetAmount: undefined,
+      serviceFeeDeductedAmount: undefined,
+    };
+    rerender(
+      <RestaurantWalletPayoutSection
+        restaurantId="restaurant-1"
+        canRequestPayout
+      />,
+    );
+
+    const feeRow = screen
+      .getByText("metrics.serviceFeeTaxIncludedAtRate")
+      .closest("div");
+    expect(feeRow?.textContent).toContain("notAvailable");
+    expect(feeRow?.textContent).not.toContain("189.21 EUR");
+  });
+
+  it("keeps mixed payout request currencies and statuses intact", () => {
+    payoutRows = [
+      request,
+      {
+        ...request,
+        id: "payout-2",
+        amount: 85.25,
+        currency: "USD",
+        status: "PAID",
+      },
+    ];
+
+    render(
+      <RestaurantWalletPayoutSection
+        restaurantId="restaurant-1"
+        canRequestPayout
+      />,
+    );
+
+    expect(screen.getByText("100 EUR")).toBeTruthy();
+    expect(screen.getByText("85.25 USD")).toBeTruthy();
+    expect(screen.getByText("requested")).toBeTruthy();
+    expect(screen.getByText("paid")).toBeTruthy();
   });
 
   it("keeps Previous and Next visible and disabled for a single page", () => {

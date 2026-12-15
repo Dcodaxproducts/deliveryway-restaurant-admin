@@ -44,6 +44,8 @@ const wallet = (
   monthlyFeeOutstandingAmount: 79,
   serviceFeeNetAmount: 99,
   serviceFeeAmount: 117.81,
+  serviceFeeDeductedNetAmount: 99,
+  serviceFeeDeductedAmount: 117.81,
   serviceFeeTaxIncluded: true,
   serviceFeeTaxRatePercentage: 19,
   previousPayoutAmount: 0,

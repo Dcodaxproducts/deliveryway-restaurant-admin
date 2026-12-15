@@ -72,6 +72,8 @@ export type RestaurantWallet = {
   monthlyFeeOutstandingAmount: number | null;
   serviceFeeNetAmount: number | null;
   serviceFeeAmount: number | null;
+  serviceFeeDeductedNetAmount: number | null;
+  serviceFeeDeductedAmount: number | null;
   serviceFeeTaxIncluded: boolean | null;
   serviceFeeTaxRatePercentage: number | null;
   previousPayoutAmount: number | null;
@@ -317,6 +319,15 @@ const normalizeWallet = (response: unknown): RestaurantWallet => {
     monthlyFeeOutstandingAmount: getNumber(wallet.monthlyFeeOutstandingAmount),
     serviceFeeNetAmount: getNumber(wallet.serviceFeeNetAmount),
     serviceFeeAmount: getNumber(wallet.serviceFeeAmount),
+    // The commission-liability names are backend-provided deprecated aliases
+    // for these exact deducted values. Configured service-fee totals are not.
+    serviceFeeDeductedNetAmount: getNumber(
+      wallet.serviceFeeDeductedNetAmount ??
+        wallet.commissionLiabilityNetAmount,
+    ),
+    serviceFeeDeductedAmount: getNumber(
+      wallet.serviceFeeDeductedAmount ?? wallet.commissionLiabilityAmount,
+    ),
     serviceFeeTaxIncluded:
       typeof wallet.serviceFeeTaxIncluded === "boolean"
         ? wallet.serviceFeeTaxIncluded

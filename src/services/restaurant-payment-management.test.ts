@@ -64,7 +64,9 @@ describe("restaurant payment management service", () => {
             to: "2026-12-08T00:00:00.000Z",
           },
           serviceFeeNetAmount: "99",
-          serviceFeeAmount: "117.81",
+          serviceFeeAmount: "189.21",
+          serviceFeeDeductedNetAmount: "39.75",
+          serviceFeeDeductedAmount: "47.30",
           serviceFeeTaxIncluded: true,
           serviceFeeTaxRatePercentage: "19",
           previousPayoutAmount: "0",
@@ -120,7 +122,9 @@ describe("restaurant payment management service", () => {
         to: "2026-12-08T00:00:00.000Z",
       },
       serviceFeeNetAmount: 99,
-      serviceFeeAmount: 117.81,
+      serviceFeeAmount: 189.21,
+      serviceFeeDeductedNetAmount: 39.75,
+      serviceFeeDeductedAmount: 47.3,
       serviceFeeTaxIncluded: true,
       serviceFeeTaxRatePercentage: 19,
       previousPayoutAmount: 0,
@@ -177,6 +181,57 @@ describe("restaurant payment management service", () => {
       nextPayoutAt: null,
       automaticPayout: null,
       customerWalletExposure: null,
+    });
+  });
+
+  it("prefers canonical deducted fees, preserves zero, and only uses the exact deprecated aliases", async () => {
+    mockedHttpClient.get
+      .mockResolvedValueOnce({
+        data: {
+          wallet: {
+            serviceFeeAmount: "119",
+            serviceFeeDeductedNetAmount: "0",
+            serviceFeeDeductedAmount: "0",
+            commissionLiabilityNetAmount: "10",
+            commissionLiabilityAmount: "11.90",
+          },
+        },
+      })
+      .mockResolvedValueOnce({
+        data: {
+          wallet: {
+            serviceFeeAmount: "119",
+            commissionLiabilityNetAmount: "10",
+            commissionLiabilityAmount: "11.90",
+          },
+        },
+      })
+      .mockResolvedValueOnce({
+        data: {
+          wallet: {
+            serviceFeeNetAmount: "100",
+            serviceFeeAmount: "119",
+          },
+        },
+      });
+
+    const canonicalZero = await getRestaurantWallet("restaurant-1");
+    const safeLegacy = await getRestaurantWallet("restaurant-1");
+    const missingDeductedFields = await getRestaurantWallet("restaurant-1");
+
+    expect(canonicalZero).toMatchObject({
+      serviceFeeDeductedNetAmount: 0,
+      serviceFeeDeductedAmount: 0,
+    });
+    expect(safeLegacy).toMatchObject({
+      serviceFeeDeductedNetAmount: 10,
+      serviceFeeDeductedAmount: 11.9,
+    });
+    expect(missingDeductedFields).toMatchObject({
+      serviceFeeNetAmount: 100,
+      serviceFeeAmount: 119,
+      serviceFeeDeductedNetAmount: null,
+      serviceFeeDeductedAmount: null,
     });
   });
 
