@@ -566,6 +566,12 @@ export const updateRestaurantPaymentMethods = (
 export const getRestaurantWallet = async (restaurantId: string) => {
   const response = await httpClient.get<unknown>(
     `/payments/restaurants/${restaurantId}/wallet`,
+    {
+      headers: {
+        "Cache-Control": "no-cache",
+        Pragma: "no-cache",
+      },
+    },
   );
 
   return normalizeWallet(response);

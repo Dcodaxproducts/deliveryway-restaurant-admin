@@ -104,6 +104,12 @@ describe("restaurant payment management service", () => {
 
     expect(mockedHttpClient.get).toHaveBeenCalledWith(
       "/payments/restaurants/restaurant-1/wallet",
+      {
+        headers: {
+          "Cache-Control": "no-cache",
+          Pragma: "no-cache",
+        },
+      },
     );
     expect(result).toMatchObject({
       type: "RESTAURANT_WALLET",

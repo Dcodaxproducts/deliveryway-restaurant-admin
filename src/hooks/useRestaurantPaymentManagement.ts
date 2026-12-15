@@ -66,6 +66,9 @@ export const useRestaurantWallet = (restaurantId?: string | null) =>
     queryKey: restaurantPaymentManagementKeys.wallet(restaurantId),
     queryFn: () => getRestaurantWallet(restaurantId as string),
     enabled: Boolean(restaurantId),
+    staleTime: 0,
+    refetchOnMount: "always",
+    refetchOnWindowFocus: "always",
   });
 
 export const useRestaurantPayoutRequests = (
