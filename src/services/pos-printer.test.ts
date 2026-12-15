@@ -59,8 +59,32 @@ describe("POS printer account API", () => {
 
   it("lists branch choices through the scoped POS printer endpoint", async () => {
     getMock.mockResolvedValueOnce({ data: [{ id: "b1", name: "Main" }] });
-    await expect(posPrinterApi.listBranches()).resolves.toEqual([{ id: "b1", name: "Main" }]);
-    expect(getMock).toHaveBeenCalledWith("/pos-printer/accounts/branches");
+    await expect(posPrinterApi.listBranches("restaurant-1")).resolves.toEqual([{ id: "b1", name: "Main" }]);
+    expect(getMock).toHaveBeenCalledWith("/pos-printer/accounts/branches", {
+      params: { restaurantId: "restaurant-1" },
+      signal: undefined,
+    });
+  });
+
+  it("sends selected restaurant, cursor, bounds, and cancellation signal", async () => {
+    const controller = new AbortController();
+    getMock.mockResolvedValueOnce({
+      data: [{ id: "p1", username: "printer", branchId: "b1", isActive: true }],
+      meta: { nextCursor: "p1", hasMore: true },
+    });
+
+    const page = await posPrinterApi.list({
+      restaurantId: "restaurant-1",
+      cursor: "p0",
+      limit: 20,
+      signal: controller.signal,
+    });
+
+    expect(getMock).toHaveBeenCalledWith("/pos-printer/accounts", {
+      params: { restaurantId: "restaurant-1", cursor: "p0", limit: 20 },
+      signal: controller.signal,
+    });
+    expect(page).toMatchObject({ nextCursor: "p1", hasMore: true });
   });
 
   it("uses dedicated status and reset endpoints", async () => {
@@ -73,6 +97,6 @@ describe("POS printer account API", () => {
 
   it("surfaces list errors for the UI error state", async () => {
     getMock.mockRejectedValueOnce(new Error("offline"));
-    await expect(posPrinterApi.list()).rejects.toThrow("offline");
+    await expect(posPrinterApi.list({ restaurantId: "restaurant-1" })).rejects.toThrow("offline");
   });
 });

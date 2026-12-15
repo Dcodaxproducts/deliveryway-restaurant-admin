@@ -1,15 +1,29 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { infiniteQueryOptions, useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { posPrinterApi, type CreatePosPrinterAccountPayload } from "@/services/pos-printer";
 
-export const posPrinterAccountKeys = { all: ["pos-printer-accounts"] as const };
+export const posPrinterAccountKeys = {
+  all: ["pos-printer-accounts"] as const,
+  list: (restaurantId: string) => ["pos-printer-accounts", "list", restaurantId] as const,
+};
 
-export const usePosPrinterAccounts = (enabled = true) => useQuery({
-  queryKey: posPrinterAccountKeys.all,
-  queryFn: posPrinterApi.list,
-  enabled,
-});
+export const getPosPrinterAccountsQueryOptions = (restaurantId: string, enabled = true) =>
+  infiniteQueryOptions({
+    queryKey: posPrinterAccountKeys.list(restaurantId),
+    queryFn: ({ pageParam, signal }) => posPrinterApi.list({
+      restaurantId,
+      cursor: pageParam,
+      limit: 20,
+      signal,
+    }),
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: (lastPage) => lastPage.hasMore ? lastPage.nextCursor ?? undefined : undefined,
+    enabled: enabled && Boolean(restaurantId),
+  });
+
+export const usePosPrinterAccounts = (restaurantId: string, enabled = true) =>
+  useInfiniteQuery(getPosPrinterAccountsQueryOptions(restaurantId, enabled));
 
 export const useCreatePosPrinterAccount = () => {
   const queryClient = useQueryClient();

@@ -3869,6 +3869,7 @@
     "createAccount": "Create account",
     "fixedBranch": "Accounts are restricted to your assigned branch: {branch}",
     "loadingAccounts": "Loading POS printer accounts",
+    "loadMore": "Load more accounts",
     "accountsLoadError": "POS printer accounts could not be loaded.",
     "retry": "Retry",
     "noAccounts": "No POS printer accounts have been created yet.",

@@ -23,6 +23,19 @@ export type CreatePosPrinterAccountPayload = {
   branchId?: string;
 };
 
+export type PosPrinterAccountPage = {
+  accounts: PosPrinterAccount[];
+  nextCursor: string | null;
+  hasMore: boolean;
+};
+
+export type ListPosPrinterAccountsParams = {
+  restaurantId: string;
+  cursor?: string;
+  limit?: number;
+  signal?: AbortSignal;
+};
+
 export type PosPrinterAccountErrorKey =
   | "accountIdentifierUnavailable"
   | "accountInvalid"
@@ -68,10 +81,24 @@ export const normalizePosPrinterAccounts = (response: unknown) => {
   return rows.map(normalizeAccount).filter((account): account is PosPrinterAccount => Boolean(account));
 };
 
+export const normalizePosPrinterAccountPage = (response: unknown): PosPrinterAccountPage => {
+  const root = isRecord(response) ? response : {};
+  const meta = getRecordValue(root, "meta");
+  return {
+    accounts: normalizePosPrinterAccounts(response),
+    nextCursor: getStringValue(meta, "nextCursor") ?? null,
+    hasMore: meta?.hasMore === true,
+  };
+};
+
 export const posPrinterApi = {
-  list: async () => normalizePosPrinterAccounts(await httpClient.get("/pos-printer/accounts")),
-  listBranches: async () => {
-    const response = await httpClient.get("/pos-printer/accounts/branches");
+  list: async ({ signal, ...params }: ListPosPrinterAccountsParams) =>
+    normalizePosPrinterAccountPage(await httpClient.get("/pos-printer/accounts", { params, signal })),
+  listBranches: async (restaurantId: string, signal?: AbortSignal) => {
+    const response = await httpClient.get("/pos-printer/accounts/branches", {
+      params: { restaurantId },
+      signal,
+    });
     const root = isRecord(response) ? response : {};
     const rows = Array.isArray(root.data) ? root.data : [];
     return rows.flatMap((row) => {

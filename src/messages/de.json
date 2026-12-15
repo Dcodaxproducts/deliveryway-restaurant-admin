@@ -3869,6 +3869,7 @@
     "createAccount": "Konto erstellen",
     "fixedBranch": "Konten sind auf Ihre zugewiesene Filiale beschränkt: {branch}",
     "loadingAccounts": "POS-Druckerkonten werden geladen",
+    "loadMore": "Weitere Konten laden",
     "accountsLoadError": "POS-Druckerkonten konnten nicht geladen werden.",
     "retry": "Erneut versuchen",
     "noAccounts": "Es wurden noch keine POS-Druckerkonten erstellt.",
